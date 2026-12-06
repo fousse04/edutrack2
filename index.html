@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTrack Pro - Gestion Scolaire & Bulletin</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          boxShadow: {
+            'ios': '0 4px 20px -2px rgba(0, 0, 0, 0.08)',
+            'ios-lg': '0 10px 30px -4px rgba(0, 0, 0, 0.12)',
+            'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.2)',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- React & ReactDOM -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <!-- Babel pour JSX -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <!-- Styles CSS personnalisés & Animations Nitro -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    @keyframes nitroShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .nitro-gradient-text {
+      background: linear-gradient(-45deg, #ff73fa, #23d5ab, #23a6d5, #ee7752);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: nitroShimmer 6s ease infinite;
+    }
+    .nitro-animated-role-1 {
+      background: linear-gradient(270deg, #ff4e50, #f9d423, #ff4e50);
+      background-size: 200% 200%;
+      animation: nitroShimmer 4s ease infinite;
+      color: #fff !important;
+    }
+    .nitro-animated-role-2 {
+      background: linear-gradient(270deg, #00c6ff, #0072ff, #00c6ff);
+      background-size: 200% 200%;
+      animation: nitroShimmer 4s ease infinite;
+      color: #fff !important;
+    }
+    .nitro-animated-role-3 {
+      background: linear-gradient(270deg, #f7ff00, #db36a4, #f7ff00);
+      background-size: 200% 200%;
+      animation: nitroShimmer 4s ease infinite;
+      color: #fff !important;
+    }
+    .nitro-animated-role-4 {
+      background: linear-gradient(270deg, #b224ef, #7579ff, #b224ef);
+      background-size: 200% 200%;
+      animation: nitroShimmer 4s ease infinite;
+      color: #fff !important;
+    }
+
+    /* Scrollbar iOS */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(150, 150, 150, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(150, 150, 150, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0b0e] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- COULEURS ET RÔLES faîte façon DISCORD NITRO ---
+    const IOS_COLORS = [
+      { id: 'blue', name: 'Bleu iOS', hex: '#007AFF', bg: 'bg-[#007AFF]', text: 'text-[#007AFF]', isAnimated: false },
+      { id: 'indigo', name: 'Indigo', hex: '#5856D6', bg: 'bg-[#5856D6]', text: 'text-[#5856D6]', isAnimated: false },
+      { id: 'purple', name: 'Violet', hex: '#AF52DE', bg: 'bg-[#AF52DE]', text: 'text-[#AF52DE]', isAnimated: false },
+      { id: 'pink', name: 'Rose', hex: '#FF2D55', bg: 'bg-[#FF2D55]', text: 'text-[#FF2D55]', isAnimated: false },
+      { id: 'red', name: 'Rouge', hex: '#FF3B30', bg: 'bg-[#FF3B30]', text: 'text-[#FF3B30]', isAnimated: false },
+      { id: 'orange', name: 'Orange', hex: '#FF9500', bg: 'bg-[#FF9500]', text: 'text-[#FF9500]', isAnimated: false },
+      { id: 'green', name: 'Vert', hex: '#34C759', bg: 'bg-[#34C759]', text: 'text-[#34C759]', isAnimated: false },
+      { id: 'teal', name: 'Cyan', hex: '#30B0C7', bg: 'bg-[#30B0C7]', text: 'text-[#30B0C7]', isAnimated: false },
+      // Rôles animés Discord Nitro ✨
+      { id: 'nitro-fire', name: 'Feu Nitro ✨', hex: '#ff4e50', bg: 'nitro-animated-role-1', text: 'text-rose-500 font-extrabold', isAnimated: true },
+      { id: 'nitro-ocean', name: 'Océan Nitro ✨', hex: '#0072ff', bg: 'nitro-animated-role-2', text: 'text-sky-500 font-extrabold', isAnimated: true },
+      { id: 'nitro-sunset', name: 'Sunset Nitro ✨', hex: '#db36a4', bg: 'nitro-animated-role-3', text: 'text-pink-500 font-extrabold', isAnimated: true },
+      { id: 'nitro-galaxy', name: 'Galaxie Nitro ✨', hex: '#b224ef', bg: 'nitro-animated-role-4', text: 'text-purple-400 font-extrabold', isAnimated: true },
+    ];
+
+    const getColorObj = (colorId) => IOS_COLORS.find(c => c.id === colorId) || IOS_COLORS[0];
+
+    // --- FONDS D'ÉCRAN & ARRIÈRE-PLANS ---
+    const BACKGROUND_WALLPAPERS = [
+      { id: 'clean', name: 'Minimaliste iOS', bgClass: 'bg-slate-50 dark:bg-[#0b0b0e]', cardClass: 'bg-white dark:bg-[#161619] border-slate-200 dark:border-zinc-800' },
+      { id: 'midnight', name: 'Minuit OLED', bgClass: 'bg-zinc-950 dark:bg-black', cardClass: 'bg-zinc-900/90 dark:bg-[#121215] border-zinc-800' },
+      { id: 'aurora', name: 'Aurore Boréale', bgClass: 'bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950', cardClass: 'bg-indigo-950/40 backdrop-blur-md border-indigo-500/20' },
+      { id: 'sunset', name: 'Crépuscule Doré', bgClass: 'bg-gradient-to-tr from-zinc-900 via-stone-900 to-neutral-950', cardClass: 'bg-stone-900/80 border-amber-500/20' },
+    ];
+
+    // --- DONNÉES INITIALES ---
+    const INITIAL_DATA = {
+      subjects: [
+        { id: 'sub-1', name: 'Mathématiques', coef: 5, color: 'blue' },
+        { id: 'sub-2', name: 'Physique-Chimie', coef: 4, color: 'nitro-fire' },
+        { id: 'sub-3', name: 'Sciences de la Vie', coef: 3, color: 'green' },
+        { id: 'sub-4', name: 'Français & Littérature', coef: 3, color: 'pink' },
+        { id: 'sub-5', name: 'Histoire-Géo', coef: 2, color: 'orange' },
+        { id: 'sub-6', name: 'Anglais LV1', coef: 2, color: 'nitro-ocean' },
+        { id: 'sub-7', name: 'Philosophie', coef: 2, color: 'teal' },
+      ],
+      grades: [
+        { id: 'g-1', subjectId: 'sub-1', title: 'Devoir surveillé n°1', type: 'Devoir', value: 15, scale: 20, coef: 1, term: 'T1', date: '2026-09-15' },
+        { id: 'g-2', subjectId: 'sub-1', title: 'Composition T1', type: 'Composition', value: 16.5, scale: 20, coef: 2, term: 'T1', date: '2026-12-05' },
+        { id: 'g-3', subjectId: 'sub-2', title: 'Interrogation écrite', type: 'Devoir', value: 14, scale: 20, coef: 1, term: 'T1', date: '2026-10-10' },
+        { id: 'g-4', subjectId: 'sub-2', title: 'Composition Physique T1', type: 'Composition', value: 15.5, scale: 20, coef: 2, term: 'T1', date: '2026-12-08' },
+        { id: 'g-5', subjectId: 'sub-3', title: 'TP SVT', type: 'Devoir', value: 16, scale: 20, coef: 1, term: 'T1', date: '2026-10-20' },
+        { id: 'g-6', subjectId: 'sub-4', title: 'Dissertation', type: 'Devoir', value: 13, scale: 20, coef: 1, term: 'T1', date: '2026-11-04' },
+      ],
+      behaviorNotes: { T1: 17, T2: 18, T3: 16 },
+      classAverages: {
+        'sub-1': { T1: 12.5, T2: 13.0, T3: 12.0 },
+        'sub-2': { T1: 11.5, T2: 12.0, T3: 12.5 },
+        'sub-3': { T1: 13.0, T2: 13.5, T3: 13.0 },
+        'sub-4': { T1: 11.0, T2: 11.5, T3: 12.0 },
+        'sub-5': { T1: 12.0, T2: 12.5, T3: 12.0 },
+        'sub-6': { T1: 14.0, T2: 14.5, T3: 15.0 },
+        'sub-7': { T1: 10.5, T2: 11.0, T3: 11.5 }
+      },
+      schedule: [
+        { id: 'sch-1', day: 'Lundi', time: '08:00 - 10:00', subjectId: 'sub-1', room: 'Salle 204' },
+        { id: 'sch-2', day: 'Lundi', time: '10:15 - 12:15', subjectId: 'sub-2', room: 'Labo Physique' },
+        { id: 'sch-3', day: 'Mardi', time: '08:00 - 10:00', subjectId: 'sub-4', room: 'Salle 102' },
+        { id: 'sch-4', day: 'Mercredi', time: '09:00 - 11:00', subjectId: 'sub-3', room: 'Labo SVT' },
+        { id: 'sch-5', day: 'Jeudi', time: '14:00 - 16:00', subjectId: 'sub-6', room: 'Salle Langues' },
+      ],
+      todos: [
+        { id: 'td-1', title: 'Terminer le DM de Mathématiques', subjectId: 'sub-1', dueDate: '2026-12-15', done: false, priority: 'Haute' },
+        { id: 'td-2', title: 'Réviser le contrôle de Physique', subjectId: 'sub-2', dueDate: '2026-12-18', done: false, priority: 'Urgente' },
+        { id: 'td-3', title: 'Lire le chapitre 3 de Littérature', subjectId: 'sub-4', dueDate: '2026-12-20', done: true, priority: 'Normale' },
+      ],
+      themeSettings: {
+        darkMode: true,
+        wallpaper: 'clean'
+      }
+    };
+
+    // --- COMPOSANT ICONES SVG ---
+    const Icon = ({ name, className = "w-5 h-5", strokeWidth = 2 }) => {
+      const icons = {
+        dashboard: (
+          <React.Fragment>
+            <rect width="7" height="9" x="3" y="3" rx="2" />
+            <rect width="7" height="5" x="14" y="3" rx="2" />
+            <rect width="7" height="9" x="14" y="12" rx="2" />
+            <rect width="7" height="5" x="3" y="16" rx="2" />
+          </React.Fragment>
+        ),
+        search: (
+          <React.Fragment>
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" x2="16.65" y1="21" y2="16.65" />
+          </React.Fragment>
+        ),
+        grades: (
+          <React.Fragment>
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+            <path d="M6 6h10" /><path d="M6 10h10" /><path d="M6 14h6" />
+          </React.Fragment>
+        ),
+        bulletin: (
+          <React.Fragment>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </React.Fragment>
+        ),
+        simulator: (
+          <React.Fragment>
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 Z" />
+          </React.Fragment>
+        ),
+        schedule: (
+          <React.Fragment>
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+          </React.Fragment>
+        ),
+        todos: (
+          <React.Fragment>
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </React.Fragment>
+        ),
+        palette: (
+          <React.Fragment>
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.55-2.5 5.55-5.55C21.998 6.5 17.5 2 12 2z" />
+          </React.Fragment>
+        ),
+        plus: (
+          <React.Fragment>
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </React.Fragment>
+        ),
+        trash: (
+          <React.Fragment>
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </React.Fragment>
+        ),
+        edit: (
+          <React.Fragment>
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+          </React.Fragment>
+        ),
+        check: (
+          <React.Fragment>
+            <polyline points="20 6 9 17 4 12" />
+          </React.Fragment>
+        ),
+        close: (
+          <React.Fragment>
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </React.Fragment>
+        ),
+        sun: (
+          <React.Fragment>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </React.Fragment>
+        ),
+        moon: (
+          <React.Fragment>
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </React.Fragment>
+        ),
+        download: (
+          <React.Fragment>
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </React.Fragment>
+        ),
+        upload: (
+          <React.Fragment>
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </React.Fragment>
+        )
+      };
+      return (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {icons[name] || icons.dashboard}
+        </svg>
+      );
+    };
+
+    // --- APPLICATION PRINCIPALE ---
+    function App() {
+      const [data, setData] = useState(() => {
+        const saved = localStorage.getItem('edutrack_pro_data_v2');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) { console.error(e); }
+        }
+        return INITIAL_DATA;
+      });
+
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [currentTerm, setCurrentTerm] = useState('T1');
+      const [toast, setToast] = useState(null);
+
+      // Sauvegarde automatique et synchro
+      useEffect(() => {
+        try {
+          localStorage.setItem('edutrack_pro_data_v2', JSON.stringify(data));
+        } catch (e) {
+          console.error("Sauvegarde locale impossible", e);
+        }
+      }, [data]);
+
+      // Appliquer le mode sombre
+      useEffect(() => {
+        if (data.themeSettings?.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }, [data.themeSettings?.darkMode]);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      // Calcul global des moyennes par matière
+      const computeSubjectAverage = (subjectId, term = 'ALL') => {
+        const subGrades = data.grades.filter(g => g.subjectId === subjectId && (term === 'ALL' || g.term === term));
+        if (subGrades.length === 0) return null;
+        let totalWeighted = 0;
+        let totalCoef = 0;
+        subGrades.forEach(g => {
+          const scoreOn20 = (g.value / g.scale) * 20;
+          totalWeighted += scoreOn20 * g.coef;
+          totalCoef += g.coef;
+        });
+        return totalCoef > 0 ? Number((totalWeighted / totalCoef).toFixed(2)) : null;
+      };
+
+      const computeGeneralAverage = (term = 'ALL') => {
+        let totalWeighted = 0;
+        let totalCoef = 0;
+        data.subjects.forEach(sub => {
+          const avg = computeSubjectAverage(sub.id, term);
+          if (avg !== null) {
+            totalWeighted += avg * sub.coef;
+            totalCoef += sub.coef;
+          }
+        });
+        if (totalCoef === 0) return 0;
+        return Number((totalWeighted / totalCoef).toFixed(2));
+      };
+
+      const currentWallpaper = BACKGROUND_WALLPAPERS.find(w => w.id === data.themeSettings?.wallpaper) || BACKGROUND_WALLPAPERS[0];
+
+      return (
+        <div className={`min-h-screen transition-colors duration-300 ${currentWallpaper.bgClass} flex flex-col md:flex-row overflow-x-hidden`}>
+          
+          {/* TOAST NOTIFICATION */}
+          {toast && (
+            <div className="fixed bottom-6 right-6 z-[99999] bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-bounce">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span className="text-xs font-bold">{toast}</span>
+            </div>
+          )}
+
+          {/* BARRE LATÉRALE (SIDEBAR) */}
+          <aside className="w-full md:w-64 bg-white/80 dark:bg-[#121215]/90 backdrop-blur-xl border-b md:border-b-0 md:border-r border-slate-200 dark:border-zinc-800 flex flex-col justify-between p-4 shrink-0 z-40">
+            <div>
+              <div className="flex items-center gap-3 px-3 py-2 mb-6">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                  <Icon name="dashboard" className="w-5 h-5" />
+                </div>
+                <div>
+                  <h1 className="text-sm font-extrabold tracking-tight">EduTrack <span className="text-blue-500">Pro</span></h1>
+                  <p className="text-[10px] text-slate-400 font-medium">Suivi & Bulletin Intelligent</p>
+                </div>
+              </div>
+
+              <nav className="space-y-1">
+                {[
+                  { id: 'dashboard', label: 'Tableau de bord', icon: 'dashboard' },
+                  { id: 'grades', label: 'Matières & Notes', icon: 'grades' },
+                  { id: 'bulletin', label: 'Bulletin & Objectifs', icon: 'bulletin' },
+                  { id: 'simulator', label: 'Simulateur "Et si..."', icon: 'simulator' },
+                  { id: 'schedule', label: 'Emploi du temps', icon: 'schedule' },
+                  { id: 'todos', label: 'Devoirs & Tâches', icon: 'todos', badge: data.todos.filter(t => !t.done).length },
+                  { id: 'customization', label: 'Personnalisation', icon: 'palette' }
+                ].map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${activeTab === item.id ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25 scale-[1.02]' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge > 0 && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-extrabold">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            {/* BAS DE LA SIDEBAR */}
+            <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 space-y-3">
+              <div className="flex items-center justify-between px-2">
+                <span className="text-[11px] font-bold text-slate-400">Mode Sombre</span>
+                <button
+                  onClick={() => setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, darkMode: !prev.themeSettings.darkMode } }))}
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:scale-105 transition"
+                >
+                  <Icon name={data.themeSettings?.darkMode ? 'sun' : 'moon'} className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+                    const dlAnchor = document.createElement('a');
+                    dlAnchor.setAttribute("href", dataStr);
+                    dlAnchor.setAttribute("download", "edutrack_backup.json");
+                    document.body.appendChild(dlAnchor);
+                    dlAnchor.click();
+                    dlAnchor.remove();
+                    showToast('Sauvegarde exportée');
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition"
+                >
+                  <Icon name="download" className="w-3.5 h-3.5" /> Exporter
+                </button>
+                <label className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition cursor-pointer">
+                  <Icon name="upload" className="w-3.5 h-3.5" /> Importer
+                  <input type="file" accept=".json" className="hidden" onChange={(e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                      try {
+                        const parsed = JSON.parse(evt.target.result);
+                        setData(parsed);
+                        showToast('Données importées avec succès');
+                      } catch (err) {
+                        showToast('Erreur lors de l’importation');
+                      }
+                    };
+                    reader.readAsText(file);
+                  }} />
+                </label>
+              </div>
+            </div>
+          </aside>
+
+          {/* CONTENU PRINCIPAL */}
+          <main className="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen">
+            <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
+                  {activeTab === 'dashboard' && 'Tableau de bord'}
+                  {activeTab === 'grades' && 'Matières & Notes'}
+                  {activeTab === 'bulletin' && 'Bulletin & Objectifs'}
+                  {activeTab === 'simulator' && 'Simulateur "Et si..."'}
+                  {activeTab === 'schedule' && 'Emploi du temps'}
+                  {activeTab === 'todos' && 'Devoirs & Tâches'}
+                  {activeTab === 'customization' && 'Personnalisation & Fonds d’écran'}
+                </h2>
+                <p className="text-xs text-slate-400 font-medium">Gère ton année scolaire avec précision et style.</p>
+              </div>
+
+              {/* SÉLECTEUR DE TRIMESTRE GLOBAL */}
+              <div className="flex items-center gap-1.5 bg-white/60 dark:bg-[#161619]/80 p-1.5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm">
+                {['T1', 'T2', 'T3', 'ALL'].map(term => (
+                  <button
+                    key={term}
+                    onClick={() => setCurrentTerm(term)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${currentTerm === term ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'}`}
+                  >
+                    {term === 'ALL' ? 'Année' : term}
+                  </button>
+                ))}
+              </div>
+            </header>
+
+            {/* VUE 1 : TABLEAU DE BORD */}
+            {activeTab === 'dashboard' && (
+              <DashboardView data={data} currentTerm={currentTerm} computeGeneralAverage={computeGeneralAverage} computeSubjectAverage={computeSubjectAverage} />
+            )}
+
+            {/* VUE 2 : MATIÈRES & NOTES */}
+            {activeTab === 'grades' && (
+              <GradesAndSubjectsView data={data} setData={setData} showToast={showToast} currentTerm={currentTerm} computeSubjectAverage={computeSubjectAverage} />
+            )}
+
+            {/* VUE 3 : BULLETIN & OBJECTIFS */}
+            {activeTab === 'bulletin' && (
+              <BulletinView data={data} setData={setData} showToast={showToast} currentTerm={currentTerm} computeSubjectAverage={computeSubjectAverage} computeGeneralAverage={computeGeneralAverage} />
+            )}
+
+            {/* VUE 4 : SIMULATEUR */}
+            {activeTab === 'simulator' && (
+              <SimulatorView data={data} computeGeneralAverage={computeGeneralAverage} />
+            )}
+
+            {/* VUE 5 : EMPLOI DU TEMPS */}
+            {activeTab === 'schedule' && (
+              <ScheduleView data={data} setData={setData} showToast={showToast} />
+            )}
+
+            {/* VUE 6 : DEVOIRS & TÂCHES */}
+            {activeTab === 'todos' && (
+              <TodosView data={data} setData={setData} showToast={showToast} />
+            )}
+
+            {/* VUE 7 : PERSONNALISATION & THÈMES */}
+            {activeTab === 'customization' && (
+              <CustomizationView data={data} setData={setData} showToast={showToast} />
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : TABLEAU DE BORD ---
+    function DashboardView({ data, currentTerm, computeGeneralAverage, computeSubjectAverage }) {
+      const generalAvg = computeGeneralAverage(currentTerm);
+
+      const bestSubject = useMemo(() => {
+        let best = null;
+        let max = -1;
+        data.subjects.forEach(s => {
+          const avg = computeSubjectAverage(s.id, currentTerm);
+          if (avg !== null && avg > max) {
+            max = avg;
+            best = { ...s, avg };
+          }
+        });
+        return best;
+      }, [data, currentTerm]);
+
+      const weakestSubject = useMemo(() => {
+        let weak = null;
+        let min = 21;
+        data.subjects.forEach(s => {
+          const avg = computeSubjectAverage(s.id, currentTerm);
+          if (avg !== null && avg < min) {
+            min = avg;
+            weak = { ...s, avg };
+          }
+        });
+        return weak;
+      }, [data, currentTerm]);
+
+      const mention = generalAvg >= 16 ? 'Très Bien 🌟' : generalAvg >= 14 ? 'Bien ✨' : generalAvg >= 12 ? 'Assez Bien 👍' : generalAvg >= 10 ? 'Passable 💡' : 'Insuffisant ⚠️';
+
+      return (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Moyenne Générale ({currentTerm})</span>
+              <div className="text-3xl font-black mt-2 text-blue-500">{generalAvg}/20</div>
+              <p className="text-xs font-semibold text-emerald-500 mt-1">{mention}</p>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Point Fort 🚀</span>
+              <div className="text-lg font-extrabold mt-2 truncate">{bestSubject ? bestSubject.name : 'Aucune note'}</div>
+              <p className="text-xs font-semibold text-blue-500 mt-1">{bestSubject ? `${bestSubject.avg}/20` : '-'}</p>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Matière à surveiller 🎯</span>
+              <div className="text-lg font-extrabold mt-2 truncate">{weakestSubject ? weakestSubject.name : 'Aucune note'}</div>
+              <p className="text-xs font-semibold text-amber-500 mt-1">{weakestSubject ? `${weakestSubject.avg}/20` : '-'}</p>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Devoirs à faire 📚</span>
+              <div className="text-3xl font-black mt-2 text-purple-500">{data.todos.filter(t => !t.done).length}</div>
+              <p className="text-xs font-semibold text-slate-400 mt-1">Tâches en attente</p>
+            </div>
+          </div>
+
+          {/* SECTION GRAPHIQUE & RÉCAPITULATIF */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <h3 className="text-sm font-extrabold mb-4">Aperçu par Matière</h3>
+              <div className="space-y-3">
+                {data.subjects.map(sub => {
+                  const avg = computeSubjectAverage(sub.id, currentTerm);
+                  const colorObj = getColorObj(sub.color);
+                  const pct = avg !== null ? (avg / 20) * 100 : 0;
+                  return (
+                    <div key={sub.id} className="space-y-1">
+                      <div className="flex justify-between text-xs font-bold">
+                        <span>{sub.name} (Coef. {sub.coef})</span>
+                        <span className={colorObj.text}>{avg !== null ? `${avg}/20` : 'Pas de note'}</span>
+                      </div>
+                      <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                        <div className={`h-full rounded-full ${colorObj.bg}`} style={{ width: `${pct}%` }}></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios flex flex-col justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold mb-2">Conseil de l'Assistant 🤖</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {generalAvg >= 14
+                    ? "Excellent travail ! Continue sur cette lancée pour consolider ta mention et viser l'excellence aux examens."
+                    : generalAvg >= 10
+                    ? "Bon travail général. Concentre-toi en priorité sur tes matières à plus fort coefficient pour progresser rapidement."
+                    : "Attention, il faut redoubler d'efforts. N'hésite pas à utiliser le simulateur pour planifier tes révisions."}
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-zinc-800">
+                <span className="text-[11px] font-bold text-slate-400">Année Scolaire 2026-2027</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : MATIÈRES & NOTES ---
+    function GradesAndSubjectsView({ data, setData, showToast, currentTerm, computeSubjectAverage }) {
+      const [filterTerm, setFilterTerm] = useState('ALL');
+      const [filterSubject, setFilterSubject] = useState('ALL');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [subjectModal, setSubjectModal] = useState({ open: false, editing: null });
+      const [subForm, setSubForm] = useState({ name: '', coef: 2, color: 'blue' });
+      const [gradeModal, setGradeModal] = useState({ open: false, editing: null });
+      const [gradeForm, setGradeForm] = useState({
+        subjectId: data.subjects[0]?.id || '',
+        title: '', type: 'Devoir', value: '', scale: 20, coef: 1, term: 'T1', date: new Date().toISOString().split('T')[0]
+      });
+
+      const handleSaveSubject = (e) => {
+        e.preventDefault();
+        if (!subForm.name.trim()) return;
+        if (subjectModal.editing) {
+          setData(prev => ({
+            ...prev,
+            subjects: prev.subjects.map(s => s.id === subjectModal.editing.id ? { ...s, ...subForm } : s)
+          }));
+          showToast('Matière modifiée');
+        } else {
+          const newSub = { id: 'sub-' + Date.now(), ...subForm };
+          setData(prev => ({ ...prev, subjects: [...prev.subjects, newSub] }));
+          showToast('Matière ajoutée');
+        }
+        setSubjectModal({ open: false, editing: null });
+        setSubForm({ name: '', coef: 2, color: 'blue' });
+      };
+
+      const deleteSubject = (id) => {
+        setData(prev => ({
+          ...prev,
+          subjects: prev.subjects.filter(s => s.id !== id),
+          grades: prev.grades.filter(g => g.subjectId !== id)
+        }));
+        showToast('Matière supprimée');
+      };
+
+      const handleSaveGrade = (e) => {
+        e.preventDefault();
+        if (!gradeForm.title.trim() || gradeForm.value === '') return;
+        const val = parseFloat(gradeForm.value);
+        const scale = parseFloat(gradeForm.scale);
+        if (isNaN(val) || isNaN(scale)) return;
+
+        if (gradeModal.editing) {
+          setData(prev => ({
+            ...prev,
+            grades: prev.grades.map(g => g.id === gradeModal.editing.id ? { ...g, ...gradeForm, value: val, scale, coef: Number(gradeForm.coef) } : g)
+          }));
+          showToast('Note modifiée');
+        } else {
+          const newG = { id: 'g-' + Date.now(), ...gradeForm, value: val, scale, coef: Number(gradeForm.coef) };
+          setData(prev => ({ ...prev, grades: [newG, ...prev.grades] }));
+          showToast('Note ajoutée');
+        }
+        setGradeModal({ open: false, editing: null });
+      };
+
+      const deleteGrade = (id) => {
+        setData(prev => ({ ...prev, grades: prev.grades.filter(g => g.id !== id) }));
+        showToast('Note supprimée');
+      };
+
+      const visibleGrades = useMemo(() => {
+        return data.grades
+          .filter(g => (filterTerm === 'ALL' || g.term === filterTerm))
+          .filter(g => (filterSubject === 'ALL' || g.subjectId === filterSubject))
+          .filter(g => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            const subName = data.subjects.find(s => s.id === g.subjectId)?.name.toLowerCase() || '';
+            return g.title.toLowerCase().includes(q) || subName.includes(q) || g.type.toLowerCase().includes(q);
+          })
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+      }, [data.grades, data.subjects, filterTerm, filterSubject, searchQuery]);
+
+      return (
+        <div className="space-y-6">
+          {/* BOUTONS D'ACTION HAUT */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-extrabold text-slate-500 uppercase tracking-wider">Matières & Coefficients</h3>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  setSubForm({ name: '', coef: 2, color: 'blue' });
+                  setSubjectModal({ open: true, editing: null });
+                }}
+                className="px-4 py-2 rounded-2xl bg-slate-200 dark:bg-zinc-800 text-xs font-bold hover:bg-slate-300 transition"
+              >
+                + Matière
+              </button>
+              <button
+                onClick={() => {
+                  setGradeForm({ subjectId: data.subjects[0]?.id || '', title: '', type: 'Devoir', value: '', scale: 20, coef: 1, term: currentTerm === 'ALL' ? 'T1' : currentTerm, date: new Date().toISOString().split('T')[0] });
+                  setGradeModal({ open: true, editing: null });
+                }}
+                className="px-4 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500 shadow-md shadow-blue-500/25 transition"
+              >
+                + Nouvelle Note
+              </button>
+            </div>
+          </div>
+
+          {/* GRILLE DES MATIÈRES */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {data.subjects.map(sub => {
+              const avg = computeSubjectAverage(sub.id, currentTerm);
+              const colorObj = getColorObj(sub.color);
+              return (
+                <div key={sub.id} className="p-4 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios relative group">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`w-3 h-3 rounded-full ${colorObj.bg}`}></span>
+                    <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition">
+                      <button onClick={() => { setSubForm({ name: sub.name, coef: sub.coef, color: sub.color }); setSubjectModal({ open: true, editing: sub }); }} className="p-1 hover:text-blue-500"><Icon name="edit" className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => deleteSubject(sub.id)} className="p-1 hover:text-rose-500"><Icon name="trash" className="w-3.5 h-3.5" /></button>
+                    </div>
+                  </div>
+                  <h4 className="text-sm font-bold truncate">{sub.name}</h4>
+                  <div className="flex items-end justify-between mt-3">
+                    <span className="text-xs text-slate-400">Coef. {sub.coef}</span>
+                    <span className={`text-base font-black ${colorObj.text}`}>{avg !== null ? `${avg}/20` : '-'}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* FILTRES & RECHERCHE */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+            <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
+              {['ALL', 'T1', 'T2', 'T3'].map(t => (
+                <button key={t} onClick={() => setFilterTerm(t)} className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${filterTerm === t ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'}`}>
+                  {t === 'ALL' ? 'Tous les trimestres' : t}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2.5 w-full md:w-auto">
+              <div className="relative flex-1 md:w-56">
+                <input
+                  type="text"
+                  placeholder="Rechercher une note..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <div className="absolute left-2.5 top-2 text-slate-400">
+                  <Icon name="search" className="w-3.5 h-3.5" />
+                </div>
+              </div>
+
+              <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)} className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                <option value="ALL">Toutes les matières</option>
+                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+          </div>
+
+          {/* LISTE DES NOTES */}
+          <div className="space-y-2.5">
+            {visibleGrades.length === 0 ? (
+              <div className="text-center py-12 text-slate-400 text-xs font-semibold">Aucune note enregistrée.</div>
+            ) : (
+              visibleGrades.map(g => {
+                const sub = data.subjects.find(s => s.id === g.subjectId);
+                const colorObj = getColorObj(sub?.color);
+                return (
+                  <div key={g.id} className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <span className={`px-2 py-1 rounded-lg text-[10px] font-black ${colorObj.bg} text-white`}>{g.term}</span>
+                      <div>
+                        <h4 className="text-xs font-extrabold">{g.title}</h4>
+                        <p className="text-[11px] text-slate-400">{sub?.name || 'Matière supprimée'} • {g.date} • <span className="font-semibold text-blue-500">{g.type}</span> (Coef. {g.coef})</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm font-black">{g.value} <span className="text-xs text-slate-400">/{g.scale}</span></span>
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => { setGradeForm({ subjectId: g.subjectId, title: g.title, type: g.type, value: g.value, scale: g.scale, coef: g.coef, term: g.term, date: g.date }); setGradeModal({ open: true, editing: g }); }} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-400 hover:text-blue-500"><Icon name="edit" className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteGrade(g.id)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-3.5 h-3.5" /></button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* MODALE MATIÈRE */}
+          {subjectModal.open && (
+            <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="w-full max-w-md bg-white dark:bg-[#161619] rounded-3xl p-6 border border-slate-200 dark:border-zinc-800 shadow-2xl">
+                <h3 className="text-base font-extrabold mb-4">{subjectModal.editing ? 'Modifier la matière' : 'Ajouter une matière'}</h3>
+                <form onSubmit={handleSaveSubject} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Nom de la matière</label>
+                    <input type="text" required value={subForm.name} onChange={e => setSubForm({ ...subForm, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ex: Philosophie" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Coefficient</label>
+                    <input type="number" min="1" max="10" required value={subForm.coef} onChange={e => setSubForm({ ...subForm, coef: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Couleur ou Rôle Discord Nitro ✨</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {IOS_COLORS.map(c => (
+                        <button key={c.id} type="button" onClick={() => setSubForm({ ...subForm, color: c.id })} className={`py-2 px-2 rounded-xl text-xs font-bold ${c.bg} flex items-center justify-center gap-1 transition ${subForm.color === c.id ? 'ring-2 ring-white scale-105 shadow-md' : 'opacity-80 hover:opacity-100'}`}>
+                          <span className={`truncate text-white drop-shadow-sm`}>{c.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pt-2 flex justify-end gap-2">
+                    <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Annuler</button>
+                    <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500">Enregistrer</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* MODALE NOTE */}
+          {gradeModal.open && (
+            <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="w-full max-w-md bg-white dark:bg-[#161619] rounded-3xl p-6 border border-slate-200 dark:border-zinc-800 shadow-2xl">
+                <h3 className="text-base font-extrabold mb-4">{gradeModal.editing ? 'Modifier la note' : 'Ajouter une note'}</h3>
+                <form onSubmit={handleSaveGrade} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
+                    <select value={gradeForm.subjectId} onChange={e => setGradeForm({ ...gradeForm, subjectId: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                      {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Intitulé</label>
+                    <input type="text" required value={gradeForm.title} onChange={e => setGradeForm({ ...gradeForm, title: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" placeholder="Ex: Interrogation surprise" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Note obtenue</label>
+                      <input type="number" step="0.25" required value={gradeForm.value} onChange={e => setGradeForm({ ...gradeForm, value: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" placeholder="15" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Barème (/20, /10...)</label>
+                      <input type="number" required value={gradeForm.scale} onChange={e => setGradeForm({ ...gradeForm, scale: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Type</label>
+                      <select value={gradeForm.type} onChange={e => setGradeForm({ ...gradeForm, type: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                        <option value="Devoir">Devoir</option>
+                        <option value="Composition">Composition</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Trimestre</label>
+                      <select value={gradeForm.term} onChange={e => setGradeForm({ ...gradeForm, term: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                        <option value="T1">T1</option>
+                        <option value="T2">T2</option>
+                        <option value="T3">T3</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Coef</label>
+                      <input type="number" min="1" value={gradeForm.coef} onChange={e => setGradeForm({ ...gradeForm, coef: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                    </div>
+                  </div>
+                  <div className="pt-2 flex justify-end gap-2">
+                    <button type="button" onClick={() => setGradeModal({ open: false, editing: null })} className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Annuler</button>
+                    <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500">Enregistrer</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : BULLETIN & OBJECTIFS ---
+    function BulletinView({ data, setData, showToast, currentTerm, computeSubjectAverage, computeGeneralAverage }) {
+      const activeT = currentTerm === 'ALL' ? 'T1' : currentTerm;
+      const [targetAvg, setTargetAvg] = useState(14);
+
+      const getCompNote = (subId, term) => {
+        const comps = data.grades.filter(g => g.subjectId === subId && g.term === term && g.type === 'Composition');
+        if (comps.length > 0) return (comps[comps.length - 1].value / comps[comps.length - 1].scale) * 20;
+        return computeSubjectAverage(subId, term) || 10;
+      };
+
+      const getClassAvg = (subId, term) => {
+        return data.classAverages?.[subId]?.[term] || 12;
+      };
+
+      const getOfficialSubAvg = (subId, term) => {
+        const classAvg = getClassAvg(subId, term);
+        const compNote = getCompNote(subId, term);
+        return Number(((classAvg + (compNote * 2)) / 3).toFixed(2));
+      };
+
+      const officialGeneralAvg = useMemo(() => {
+        let totalW = 0;
+        let totalC = 0;
+        data.subjects.forEach(sub => {
+          const avg = getOfficialSubAvg(sub.id, activeT);
+          totalW += avg * sub.coef;
+          totalC += sub.coef;
+        });
+        const behavior = data.behaviorNotes?.[activeT] || 15;
+        totalW += behavior * 1; // Coef conduite = 1
+        totalC += 1;
+        return Number((totalW / totalC).toFixed(2));
+      }, [data, activeT]);
+
+      return (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Moyenne Trimestrielle Officielle ({activeT})</span>
+              <div className="text-3xl font-black mt-2 text-blue-500">{officialGeneralAvg}/20</div>
+              <p className="text-xs font-semibold text-slate-400 mt-1">Formule officielle avec note de conduite</p>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Note de Conduite ({activeT})</span>
+              <div className="flex items-center gap-3 mt-2">
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  value={data.behaviorNotes?.[activeT] || 15}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setData(prev => ({
+                      ...prev,
+                      behaviorNotes: { ...(prev.behaviorNotes || {}), [activeT]: val }
+                    }));
+                  }}
+                  className="w-20 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm font-black focus:outline-none"
+                />
+                <span className="text-xs text-slate-400 font-bold">/20 (Coef. 1)</span>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <span className="text-xs font-bold text-slate-400">Simulateur d'Objectif Cible</span>
+              <div className="flex items-center gap-3 mt-2">
+                <input
+                  type="number"
+                  step="0.5"
+                  value={targetAvg}
+                  onChange={e => setTargetAvg(Number(e.target.value))}
+                  className="w-20 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm font-black focus:outline-none"
+                />
+                <span className="text-xs font-bold text-emerald-500">{officialGeneralAvg >= targetAvg ? 'Objectif atteint ! 🎉' : `Manque ${(targetAvg - officialGeneralAvg).toFixed(2)} pts`}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* TABLEAU OFFICIEL DU BULLETIN */}
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios overflow-x-auto">
+            <h3 className="text-sm font-extrabold mb-4">Détail du Bulletin ({activeT}) - Formule: ((Classe + (Composition * 2)) / 3)</h3>
+            <table className="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-slate-400 uppercase">
+                  <th className="pb-3">Matière</th>
+                  <th className="pb-3">Coef</th>
+                  <th className="pb-3">Moyenne Classe</th>
+                  <th className="pb-3">Composition</th>
+                  <th className="pb-3 text-right">Moyenne Matière</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-xs font-semibold">
+                {data.subjects.map(sub => {
+                  const classAvg = getClassAvg(sub.id, activeT);
+                  const compNote = getCompNote(sub.id, activeT);
+                  const officialAvg = getOfficialSubAvg(sub.id, activeT);
+                  return (
+                    <tr key={sub.id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/40">
+                      <td className="py-3 font-bold">{sub.name}</td>
+                      <td className="py-3">{sub.coef}</td>
+                      <td className="py-3">
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={classAvg}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
+                            setData(prev => ({
+                              ...prev,
+                              classAverages: {
+                                ...(prev.classAverages || {}),
+                                [sub.id]: { ...(prev.classAverages?.[sub.id] || {}), [activeT]: val }
+                              }
+                            }));
+                          }}
+                          className="w-16 px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-bold"
+                        />
+                      </td>
+                      <td className="py-3">{compNote.toFixed(2)}/20</td>
+                      <td className="py-3 text-right font-black text-blue-500">{officialAvg}/20</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : SIMULATEUR ---
+    function SimulatorView({ data, computeGeneralAverage }) {
+      const [simGrades, setSimGrades] = useState([]);
+      const [form, setForm] = useState({ subjectId: data.subjects[0]?.id || '', value: 16, scale: 20, coef: 1 });
+
+      const addSimGrade = (e) => {
+        e.preventDefault();
+        const sub = data.subjects.find(s => s.id === form.subjectId);
+        if (!sub) return;
+        setSimGrades(prev => [...prev, { ...form, id: Date.now(), subName: sub.name }]);
+      };
+
+      const simulatedGeneral = useMemo(() => {
+        // Simulation rapide en ajoutant les notes virtuelles
+        let totalW = 0;
+        let totalC = 0;
+        data.subjects.forEach(sub => {
+          const subGrades = data.grades.filter(g => g.subjectId === sub.id);
+          const simSubGrades = simGrades.filter(g => g.subjectId === sub.id);
+          let subW = 0;
+          let subC = 0;
+          subGrades.forEach(g => {
+            const sc = (g.value / g.scale) * 20;
+            subW += sc * g.coef;
+            subC += g.coef;
+          });
+          simSubGrades.forEach(g => {
+            const sc = (g.value / g.scale) * 20;
+            subW += sc * g.coef;
+            subC += g.coef;
+          });
+          if (subC > 0) {
+            const subAvg = subW / subC;
+            totalW += subAvg * sub.coef;
+            totalC += sub.coef;
+          }
+        });
+        if (totalC === 0) return computeGeneralAverage('ALL');
+        return Number((totalW / totalC).toFixed(2));
+      }, [data, simGrades]);
+
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase opacity-85">Simulateur "Et si..." en temps réel</span>
+              <div className="text-4xl font-black mt-1">{simulatedGeneral}/20</div>
+            </div>
+            {simGrades.length > 0 && (
+              <button onClick={() => setSimGrades([])} className="px-4 py-2 rounded-xl bg-white/20 text-xs font-bold hover:bg-white/30 transition">Réinitialiser les simulations</button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <h3 className="text-sm font-extrabold mb-4">Ajouter une note hypothétique</h3>
+              <form onSubmit={addSimGrade} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
+                  <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                    {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Note visée</label>
+                    <input type="number" step="0.5" value={form.value} onChange={e => setForm({ ...form, value: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Barème</label>
+                    <input type="number" value={form.scale} onChange={e => setForm({ ...form, scale: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Coefficient</label>
+                  <input type="number" min="1" value={form.coef} onChange={e => setForm({ ...form, coef: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                </div>
+                <button type="submit" className="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500 shadow-md shadow-blue-500/25">Simuler l'impact</button>
+              </form>
+            </div>
+
+            <div className="md:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+              <h3 className="text-sm font-extrabold mb-4">Notes virtuelles ajoutées ({simGrades.length})</h3>
+              <div className="space-y-2.5">
+                {simGrades.length === 0 ? (
+                  <div className="text-center py-12 text-slate-400 text-xs font-semibold">Aucune note fictive ajoutée pour le moment. Teste ton impact !</div>
+                ) : (
+                  simGrades.map(sg => (
+                    <div key={sg.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
+                      <div>
+                        <h4 className="text-xs font-bold">{sg.subName}</h4>
+                        <p className="text-[10px] text-slate-400">Simulation (Coef. {sg.coef})</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-black text-blue-500">{sg.value}/{sg.scale}</span>
+                        <button onClick={() => setSimGrades(prev => prev.filter(x => x.id !== sg.id))} className="text-slate-400 hover:text-rose-500"><Icon name="close" className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : EMPLOI DU TEMPS ---
+    function ScheduleView({ data, setData, showToast }) {
+      const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const [form, setForm] = useState({ day: 'Lundi', time: '08:00 - 10:00', subjectId: data.subjects[0]?.id || '', room: 'Salle 101' });
+
+      const addCourse = (e) => {
+        e.preventDefault();
+        const newC = { id: 'sch-' + Date.now(), ...form };
+        setData(prev => ({ ...prev, schedule: [...prev.schedule, newC] }));
+        showToast('Cours ajouté à l’emploi du temps');
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+            <h3 className="text-sm font-extrabold mb-4">Ajouter un cours</h3>
+            <form onSubmit={addCourse} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <select value={form.day} onChange={e => setForm({ ...form, day: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                {days.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+              <input type="text" placeholder="Ex: 08:00 - 10:00" required value={form.time} onChange={e => setForm({ ...form, time: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <input type="text" placeholder="Salle / Bâtiment" required value={form.room} onChange={e => setForm({ ...form, room: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+              <button type="submit" className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500">Ajouter</button>
+            </form>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {days.map(day => {
+              const dayCourses = data.schedule.filter(c => c.day === day);
+              return (
+                <div key={day} className="p-5 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+                  <h4 className="text-xs font-extrabold uppercase text-blue-500 mb-3">{day}</h4>
+                  <div className="space-y-2.5">
+                    {dayCourses.length === 0 ? (
+                      <p className="text-xs text-slate-400 italic">Aucun cours planifié</p>
+                    ) : (
+                      dayCourses.map(c => {
+                        const sub = data.subjects.find(s => s.id === c.subjectId);
+                        const colorObj = getColorObj(sub?.color);
+                        return (
+                          <div key={c.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+                            <div>
+                              <h5 className="text-xs font-bold">{sub?.name || 'Matière'}</h5>
+                              <p className="text-[10px] text-slate-400">{c.time} • {c.room}</p>
+                            </div>
+                            <button onClick={() => setData(prev => ({ ...prev, schedule: prev.schedule.filter(x => x.id !== c.id) }))} className="text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-3.5 h-3.5" /></button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : DEVOIRS & TÂCHES ---
+    function TodosView({ data, setData, showToast }) {
+      const [form, setForm] = useState({ title: '', subjectId: data.subjects[0]?.id || '', dueDate: new Date().toISOString().split('T')[0], priority: 'Normale' });
+
+      const addTodo = (e) => {
+        e.preventDefault();
+        if (!form.title.trim()) return;
+        const newT = { id: 'td-' + Date.now(), ...form, done: false };
+        setData(prev => ({ ...prev, todos: [newT, ...prev.todos] }));
+        setForm({ title: '', subjectId: data.subjects[0]?.id || '', dueDate: new Date().toISOString().split('T')[0], priority: 'Normale' });
+        showToast('Devoir ajouté');
+      };
+
+      const toggleTodo = (id) => {
+        setData(prev => ({
+          ...prev,
+          todos: prev.todos.map(t => t.id === id ? { ...t, done: !t.done } : t)
+        }));
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+            <h3 className="text-sm font-extrabold mb-4">Ajouter un devoir ou un projet</h3>
+            <form onSubmit={addTodo} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input type="text" placeholder="Intitulé du devoir..." required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <input type="date" required value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+              <button type="submit" className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500">Ajouter</button>
+            </form>
+          </div>
+
+          <div className="space-y-2.5">
+            {data.todos.length === 0 ? (
+              <div className="text-center py-12 text-slate-400 text-xs font-semibold">Aucun devoir à faire. Tout est à jour !</div>
+            ) : (
+              data.todos.map(t => {
+                const sub = data.subjects.find(s => s.id === t.subjectId);
+                return (
+                  <div key={t.id} className={`flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-sm ${t.done ? 'opacity-60 line-through' : ''}`}>
+                    <div className="flex items-center gap-3">
+                      <input type="checkbox" checked={t.done} onChange={() => toggleTodo(t.id)} className="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+                      <div>
+                        <h4 className="text-xs font-extrabold">{t.title}</h4>
+                        <p className="text-[11px] text-slate-400">{sub?.name || 'Matière'} • Pour le {t.dueDate}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => setData(prev => ({ ...prev, todos: prev.todos.filter(x => x.id !== t.id) }))} className="text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-4 h-4" /></button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- SOUS-VUE : PERSONNALISATION & THÈMES ---
+    function CustomizationView({ data, setData, showToast }) {
+      const wallpapers = [
+        { id: 'clean', name: 'Minimaliste iOS', desc: 'Clair et épuré avec cartes blanches' },
+        { id: 'midnight', name: 'Minuit OLED', desc: 'Noir profond idéal pour les écrans OLED' },
+        { id: 'aurora', name: 'Aurore Boréale', desc: 'Dégradé bleuté inspiré d’iOS 18' },
+        { id: 'sunset', name: 'Crépuscule Doré', desc: 'Ambiance feutrée et chaleureuse' },
+      ];
+
+      return (
+        <div className="space-y-6">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+            <h3 className="text-sm font-extrabold mb-4">Choix du Fond d'Écran et de l'Arrière-Plan</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {wallpapers.map(w => {
+                const isSelected = (data.themeSettings?.wallpaper || 'clean') === w.id;
+                return (
+                  <div
+                    key={w.id}
+                    onClick={() => {
+                      setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, wallpaper: w.id } }));
+                      showToast('Arrière-plan mis à jour');
+                    }}
+                    className={`p-4 rounded-2xl border cursor-pointer transition ${isSelected ? 'border-blue-500 bg-blue-500/10 ring-2 ring-blue-500' : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/40 hover:border-slate-400'}`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="text-xs font-bold">{w.name}</h4>
+                      {isSelected && <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>}
+                    </div>
+                    <p className="text-[11px] text-slate-400">{w.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#161619] border border-slate-200 dark:border-zinc-800 shadow-ios">
+            <h3 className="text-sm font-extrabold mb-4">Couleurs & Rôles Animés Façon Discord Nitro ✨</h3>
+            <p className="text-xs text-slate-400 mb-4">
+              Tu peux assigner des couleurs animées irisées à tes matières pour leur donner un style unique et ultra-tendance.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {IOS_COLORS.map(c => (
+                <div key={c.id} className={`p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 flex items-center gap-2 ${c.bg}`}>
+                  <span className="text-xs font-extrabold text-white">{c.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
