@@ -2,8 +2,8 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduTrack Pro - Gestion Scolaire & Bulletin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EduTrack Pro - Interface Fluide & Animée</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -14,9 +14,29 @@
           fontFamily: {
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
           },
-          boxShadow: {
-            'ios': '0 4px 20px -2px rgba(0, 0, 0, 0.08)',
-            'ios-lg': '0 10px 30px -4px rgba(0, 0, 0, 0.12)',
+          animation: {
+            'fade-in-up': 'fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'scale-in': 'scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+            'float-slow': 'floatSlow 8s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            scaleIn: {
+              '0%': { opacity: '0', transform: 'scale(0.92)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+              '50%': { transform: 'translate(18px, -14px) scale(1.05)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.55' },
+              '50%': { opacity: '0.9' },
+            }
           }
         }
       }
@@ -27,15 +47,20 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <!-- Babel pour JSX -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
-  <!-- Styles CSS personnalisés & Animations Nitro -->
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
 
     @keyframes nitroShimmer {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
+
     .nitro-animated-role-1 {
       background: linear-gradient(270deg, #ff4e50, #f9d423, #ff4e50);
       background-size: 200% 200%;
@@ -61,32 +86,61 @@
       color: #fff !important;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    /* Micro-interactions satisfaisantes */
+    .tactile-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .tactile-btn:hover {
+      transform: translateY(-2px);
+    }
+    .tactile-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tactile-card {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .tactile-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Glassmorphism ultra-fluide */
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .dark .glass-surface {
+      background: rgba(20, 20, 26, 0.78);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(140, 140, 160, 0.25); border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-[#0b0b0e] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white">
+<body class="bg-slate-100 dark:bg-[#09090d] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white overflow-x-hidden">
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    // --- COULEURS ET RÔLES faîte façon DISCORD NITRO ---
+    // --- PALETTE DE COULEURS & RÔLES ANIMÉS DISCORD NITRO ---
     const IOS_COLORS = [
-      { id: 'blue', name: 'Bleu iOS', hex: '#007AFF', bg: 'bg-[#007AFF]', text: 'text-[#007AFF]' },
-      { id: 'indigo', name: 'Indigo', hex: '#5856D6', bg: 'bg-[#5856D6]', text: 'text-[#5856D6]' },
-      { id: 'purple', name: 'Violet', hex: '#AF52DE', bg: 'bg-[#AF52DE]', text: 'text-[#AF52DE]' },
-      { id: 'pink', name: 'Rose', hex: '#FF2D55', bg: 'bg-[#FF2D55]', text: 'text-[#FF2D55]' },
-      { id: 'red', name: 'Rouge', hex: '#FF3B30', bg: 'bg-[#FF3B30]', text: 'text-[#FF3B30]' },
-      { id: 'orange', name: 'Orange', hex: '#FF9500', bg: 'bg-[#FF9500]', text: 'text-[#FF9500]' },
-      { id: 'green', name: 'Vert', hex: '#34C759', bg: 'bg-[#34C759]', text: 'text-[#34C759]' },
-      { id: 'teal', name: 'Cyan', hex: '#30B0C7', bg: 'bg-[#30B0C7]', text: 'text-[#30B0C7]' },
-      // Rôles animés Discord Nitro ✨
-      { id: 'nitro-fire', name: 'Feu Nitro ✨', hex: '#ff4e50', bg: 'nitro-animated-role-1', text: 'text-rose-500 font-extrabold' },
-      { id: 'nitro-ocean', name: 'Océan Nitro ✨', hex: '#0072ff', bg: 'nitro-animated-role-2', text: 'text-sky-500 font-extrabold' },
-      { id: 'nitro-sunset', name: 'Sunset Nitro ✨', hex: '#db36a4', bg: 'nitro-animated-role-3', text: 'text-pink-500 font-extrabold' },
-      { id: 'nitro-galaxy', name: 'Galaxie Nitro ✨', hex: '#b224ef', bg: 'nitro-animated-role-4', text: 'text-purple-400 font-extrabold' },
+      { id: 'blue', name: 'Bleu iOS', hex: '#007AFF', bg: 'bg-[#007AFF]', glow: 'shadow-blue-500/25' },
+      { id: 'indigo', name: 'Indigo', hex: '#5856D6', bg: 'bg-[#5856D6]', glow: 'shadow-indigo-500/25' },
+      { id: 'purple', name: 'Violet', hex: '#AF52DE', bg: 'bg-[#AF52DE]', glow: 'shadow-purple-500/25' },
+      { id: 'pink', name: 'Rose', hex: '#FF2D55', bg: 'bg-[#FF2D55]', glow: 'shadow-pink-500/25' },
+      { id: 'red', name: 'Rouge', hex: '#FF3B30', bg: 'bg-[#FF3B30]', glow: 'shadow-red-500/25' },
+      { id: 'orange', name: 'Orange', hex: '#FF9500', bg: 'bg-[#FF9500]', glow: 'shadow-orange-500/25' },
+      { id: 'green', name: 'Vert', hex: '#34C759', bg: 'bg-[#34C759]', glow: 'shadow-emerald-500/25' },
+      { id: 'teal', name: 'Cyan', hex: '#30B0C7', bg: 'bg-[#30B0C7]', glow: 'shadow-cyan-500/25' },
+      { id: 'nitro-fire', name: 'Feu Nitro ✨', hex: '#ff4e50', bg: 'nitro-animated-role-1', glow: 'shadow-rose-500/30' },
+      { id: 'nitro-ocean', name: 'Océan Nitro ✨', hex: '#0072ff', bg: 'nitro-animated-role-2', glow: 'shadow-sky-500/30' },
+      { id: 'nitro-sunset', name: 'Sunset Nitro ✨', hex: '#db36a4', bg: 'nitro-animated-role-3', glow: 'shadow-fuchsia-500/30' },
+      { id: 'nitro-galaxy', name: 'Galaxie Nitro ✨', hex: '#b224ef', bg: 'nitro-animated-role-4', glow: 'shadow-purple-500/30' },
     ];
 
     const getColorObj = (colorId) => IOS_COLORS.find(c => c.id === colorId) || IOS_COLORS[0];
@@ -103,12 +157,12 @@
         { id: 'sub-7', name: 'Philosophie', coef: 2, color: 'teal' },
       ],
       grades: [
-        { id: 'g-1', subjectId: 'sub-1', title: 'Devoir surveillé n°1', type: 'Devoir', value: 15, scale: 20, coef: 1, term: 'T1', date: '2026-09-15' },
-        { id: 'g-2', subjectId: 'sub-1', title: 'Composition T1', type: 'Composition', value: 16.5, scale: 20, coef: 2, term: 'T1', date: '2026-12-05' },
-        { id: 'g-3', subjectId: 'sub-2', title: 'Interrogation écrite', type: 'Devoir', value: 14, scale: 20, coef: 1, term: 'T1', date: '2026-10-10' },
-        { id: 'g-4', subjectId: 'sub-2', title: 'Composition Physique T1', type: 'Composition', value: 15.5, scale: 20, coef: 2, term: 'T1', date: '2026-12-08' },
-        { id: 'g-5', subjectId: 'sub-3', title: 'TP SVT', type: 'Devoir', value: 16, scale: 20, coef: 1, term: 'T1', date: '2026-10-20' },
-        { id: 'g-6', subjectId: 'sub-4', title: 'Dissertation', type: 'Devoir', value: 13, scale: 20, coef: 1, term: 'T1', date: '2026-11-04' },
+        { id: 'g-1', subjectId: 'sub-1', title: 'Devoir surveillé n°1', type: 'Devoir', value: 15, scale: 20, term: 'T1', date: '2026-09-15' },
+        { id: 'g-2', subjectId: 'sub-1', title: 'Composition T1', type: 'Composition', value: 16.5, scale: 20, term: 'T1', date: '2026-12-05' },
+        { id: 'g-3', subjectId: 'sub-2', title: 'Interrogation écrite', type: 'Devoir', value: 14, scale: 20, term: 'T1', date: '2026-10-10' },
+        { id: 'g-4', subjectId: 'sub-2', title: 'Composition Physique T1', type: 'Composition', value: 15.5, scale: 20, term: 'T1', date: '2026-12-08' },
+        { id: 'g-5', subjectId: 'sub-3', title: 'TP SVT', type: 'Devoir', value: 16, scale: 20, term: 'T1', date: '2026-10-20' },
+        { id: 'g-6', subjectId: 'sub-4', title: 'Dissertation', type: 'Devoir', value: 13, scale: 20, term: 'T1', date: '2026-11-04' },
       ],
       behaviorNotes: { T1: 17, T2: 18, T3: 16 },
       classAverages: {
@@ -138,8 +192,8 @@
       }
     };
 
-    // --- COMPOSANT ICONES SVG ---
-    const Icon = ({ name, className = "w-5 h-5", strokeWidth = 2 }) => {
+    // --- ICÔNES VECTORIELLES ---
+    const Icon = ({ name, className = "w-5 h-5", strokeWidth = 2.1 }) => {
       const icons = {
         dashboard: (
           <React.Fragment>
@@ -243,6 +297,11 @@
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
           </React.Fragment>
+        ),
+        check: (
+          <React.Fragment>
+            <polyline points="20 6 9 17 4 12" />
+          </React.Fragment>
         )
       };
       return (
@@ -252,26 +311,55 @@
       );
     };
 
+    // --- COMPTEUR ANIMÉ FLUIDE ---
+    function AnimatedNumber({ value, decimals = 2, suffix = '' }) {
+      const [displayVal, setDisplayVal] = useState(value ?? 0);
+
+      useEffect(() => {
+        if (value === null || value === undefined) return;
+        let start = displayVal;
+        const end = Number(value);
+        if (Math.abs(end - start) < 0.01) {
+          setDisplayVal(end);
+          return;
+        }
+        const duration = 450;
+        const startTime = performance.now();
+
+        let raf;
+        const step = (now) => {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          setDisplayVal(start + (end - start) * ease);
+          if (progress < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(raf);
+      }, [value]);
+
+      if (value === null || value === undefined) return <span>--</span>;
+      return <span>{displayVal.toFixed(decimals)}{suffix}</span>;
+    }
+
+    // --- COMPOSANT PRINCIPAL ---
     function App() {
       const [data, setData] = useState(() => {
-        const saved = localStorage.getItem('edutrack_pro_data_v3');
-        if (saved) {
-          try { return JSON.parse(saved); } catch (e) { console.error(e); }
+        try {
+          const saved = localStorage.getItem('edutrack_pro_data_v5') || localStorage.getItem('edutrack_pro_data_v4');
+          return saved ? JSON.parse(saved) : INITIAL_DATA;
+        } catch (e) {
+          return INITIAL_DATA;
         }
-        return INITIAL_DATA;
       });
 
       const [activeTab, setActiveTab] = useState('dashboard');
       const [currentTerm, setCurrentTerm] = useState('T1');
       const [toast, setToast] = useState(null);
-      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
       useEffect(() => {
         try {
-          localStorage.setItem('edutrack_pro_data_v3', JSON.stringify(data));
-        } catch (e) {
-          console.error(e);
-        }
+          localStorage.setItem('edutrack_pro_data_v5', JSON.stringify(data));
+        } catch (e) {}
       }, [data]);
 
       useEffect(() => {
@@ -284,240 +372,446 @@
 
       const showToast = (msg) => {
         setToast(msg);
-        setTimeout(() => setToast(null), 3000);
+        setTimeout(() => setToast(null), 2800);
       };
 
+      // Moyenne d'une matière (sans coefficient individuel par note, toutes ramenées sur 20)
       const computeSubjectAverage = (subjectId, term = 'ALL') => {
         const subGrades = data.grades.filter(g => g.subjectId === subjectId && (term === 'ALL' || g.term === term));
         if (subGrades.length === 0) return null;
-        let totalWeighted = 0;
-        let totalCoef = 0;
+        let total = 0;
         subGrades.forEach(g => {
-          const scoreOn20 = (g.value / g.scale) * 20;
-          totalWeighted += scoreOn20 * g.coef;
-          totalCoef += g.coef;
+          total += (g.value / g.scale) * 20;
         });
-        return totalCoef > 0 ? Number((totalWeighted / totalCoef).toFixed(2)) : null;
+        return Number((total / subGrades.length).toFixed(2));
       };
 
+      // Moyenne générale pondérée uniquement par le coefficient de chaque matière
       const computeGeneralAverage = (term = 'ALL') => {
-        let totalWeighted = 0;
+        let weightedSum = 0;
         let totalCoef = 0;
         data.subjects.forEach(sub => {
           const avg = computeSubjectAverage(sub.id, term);
           if (avg !== null) {
-            totalWeighted += avg * sub.coef;
+            weightedSum += avg * sub.coef;
             totalCoef += sub.coef;
           }
         });
-        if (totalCoef === 0) return 0;
-        return Number((totalWeighted / totalCoef).toFixed(2));
+        if (totalCoef === 0) return null;
+        return Number((weightedSum / totalCoef).toFixed(2));
       };
 
-      const bgStyle = data.themeSettings?.customBgImage ? {
-        backgroundImage: `linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url(${data.themeSettings.customBgImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
-      } : {};
+      // Export JSON
+      const handleExport = () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `edutrack-sauvegarde-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Sauvegarde JSON exportée avec succès !');
+      };
+
+      // Import JSON
+      const handleImport = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (parsed.subjects && parsed.grades) {
+              setData(parsed);
+              showToast('Données importées avec succès !');
+            } else {
+              showToast('Fichier JSON invalide');
+            }
+          } catch (err) {
+            showToast('Erreur lors de la lecture du fichier');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
 
       const navItems = [
-        { id: 'dashboard', label: 'Tableau de bord', icon: 'dashboard' },
-        { id: 'grades', label: 'Matières & Notes', icon: 'grades' },
-        { id: 'bulletin', label: 'Bulletin & Objectifs', icon: 'bulletin' },
-        { id: 'simulator', label: 'Simulateur "Et si..."', icon: 'simulator' },
-        { id: 'schedule', label: 'Emploi du temps', icon: 'schedule' },
-        { id: 'todos', label: 'Devoirs & Tâches', icon: 'todos', badge: data.todos.filter(t => !t.done).length },
-        { id: 'customization', label: 'Personnalisation', icon: 'palette' }
+        { id: 'dashboard', label: 'Accueil', fullLabel: 'Tableau de bord', icon: 'dashboard' },
+        { id: 'grades', label: 'Notes', fullLabel: 'Matières & Notes', icon: 'grades' },
+        { id: 'bulletin', label: 'Bulletin', fullLabel: 'Bulletin & Objectifs', icon: 'bulletin' },
+        { id: 'simulator', label: 'Simuler', fullLabel: 'Simulateur "Et si..."', icon: 'simulator' },
+        { id: 'schedule', label: 'Planning', fullLabel: 'Emploi du temps', icon: 'schedule' },
+        { id: 'todos', label: 'Devoirs', fullLabel: 'Devoirs & Tâches', icon: 'todos', badge: data.todos.filter(t => !t.done).length },
+        { id: 'custom', label: 'Style', fullLabel: 'Personnalisation', icon: 'palette' },
       ];
 
+      const customBgStyle = data.themeSettings?.customBgImage
+        ? { backgroundImage: `url(${data.themeSettings.customBgImage})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }
+        : {};
+
       return (
-        <div style={bgStyle} className="min-h-screen bg-slate-100 dark:bg-[#0b0b0e] text-slate-900 dark:text-slate-100 font-sans antialiased flex flex-col md:flex-row relative">
-          
-          {toast && (
-            <div className="fixed bottom-6 right-6 z-[99999] bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span className="text-xs font-bold">{toast}</span>
+        <div style={customBgStyle} className="min-h-screen flex flex-col lg:flex-row relative">
+          {/* Halo ambiant animé subtil en arrière-plan */}
+          {!data.themeSettings?.customBgImage && (
+            <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+              <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/10 dark:bg-blue-600/10 blur-3xl animate-float-slow" />
+              <div className="absolute bottom-10 right-0 w-96 h-96 rounded-full bg-indigo-500/10 dark:bg-purple-600/10 blur-3xl animate-float-slow" style={{ animationDelay: '3s' }} />
             </div>
           )}
 
-          {/* BOUTON MENU MOBILE */}
-          <div className="md:hidden flex items-center justify-between p-4 bg-white/80 dark:bg-[#161619]/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-50">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xs">E</div>
-              <span className="text-sm font-extrabold">EduTrack Pro</span>
-            </div>
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800">
-              <Icon name={mobileMenuOpen ? 'close' : 'dashboard'} className="w-5 h-5" />
-            </button>
-          </div>
+          {data.themeSettings?.customBgImage && (
+            <div className="fixed inset-0 bg-slate-50/85 dark:bg-[#09090d]/85 backdrop-blur-md pointer-events-none z-0" />
+          )}
 
-          {/* SIDEBAR RESPONSIVE */}
-          <aside className={`fixed md:static inset-y-0 left-0 z-40 w-72 md:w-64 bg-white/90 dark:bg-[#121215]/95 backdrop-blur-xl border-r border-slate-200 dark:border-zinc-800 flex flex-col justify-between p-4 transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+          {/* Toast Notification Animé */}
+          {toast && (
+            <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-2xl flex items-center gap-2 animate-scale-in">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>{toast}</span>
+            </div>
+          )}
+
+          {/* HEADER MOBILE ULTRA-COMPACT AVEC ACCÈS DIRECT EXPORT / IMPORT / THÈME */}
+          <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 glass-surface border-b border-slate-200/70 dark:border-zinc-800/80">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center font-black text-base shadow-lg shadow-blue-600/25">
+                E
+              </div>
+              <div>
+                <h1 className="text-sm font-extrabold tracking-tight">EduTrack <span className="text-blue-500">Pro</span></h1>
+                <p className="text-[10px] text-slate-400 font-medium">Fluide & Interactif</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={handleExport}
+                title="Exporter JSON"
+                className="tactile-btn p-2 rounded-xl bg-slate-200/70 dark:bg-zinc-800/90 text-blue-500"
+              >
+                <Icon name="download" className="w-4 h-4" />
+              </button>
+              <label
+                title="Importer JSON"
+                className="tactile-btn p-2 rounded-xl bg-slate-200/70 dark:bg-zinc-800/90 text-emerald-500 cursor-pointer"
+              >
+                <Icon name="upload" className="w-4 h-4" />
+                <input type="file" accept=".json" onChange={handleImport} className="hidden" />
+              </label>
+              <button
+                onClick={() => setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, darkMode: !prev.themeSettings.darkMode } }))}
+                title="Changer de thème"
+                className="tactile-btn p-2 rounded-xl bg-slate-200/70 dark:bg-zinc-800/90 text-amber-400"
+              >
+                <Icon name={data.themeSettings.darkMode ? 'sun' : 'moon'} className="w-4 h-4" />
+              </button>
+            </div>
+          </header>
+
+          {/* SIDEBAR DESKTOP */}
+          <aside className="hidden lg:flex w-68 shrink-0 flex-col justify-between p-5 glass-surface border-r border-slate-200/70 dark:border-zinc-800/80 z-10 sticky top-0 h-screen">
             <div>
-              <div className="hidden md:flex items-center gap-3 px-3 py-2 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg">
-                  <Icon name="dashboard" className="w-5 h-5" />
+              <div className="flex items-center gap-3 mb-8 px-1">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center font-black text-lg shadow-lg shadow-blue-600/30">
+                  E
                 </div>
                 <div>
-                  <h1 className="text-sm font-extrabold tracking-tight">EduTrack <span className="text-blue-500">Pro</span></h1>
-                  <p className="text-[10px] text-slate-400 font-medium">Gestion Scolaire</p>
+                  <h1 className="text-base font-extrabold tracking-tight">EduTrack <span className="text-blue-500">Pro</span></h1>
+                  <p className="text-[11px] text-slate-400 font-medium">Suivi Scolaire Fluide</p>
                 </div>
               </div>
 
-              <nav className="space-y-1 mt-12 md:mt-0">
-                {navItems.map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
-                    className={`w-full flex items-center justify-between px-3.5 py-3 md:py-2.5 rounded-xl text-xs font-bold transition ${activeTab === item.id ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'}`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon name={item.icon} className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </div>
-                    {item.badge > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-extrabold">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                ))}
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Navigation</p>
+              <nav className="space-y-1.5">
+                {navItems.map(item => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`tactile-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold ${
+                        isActive
+                          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-zinc-800/70'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon name={item.icon} className="w-4 h-4" />
+                        <span>{item.fullLabel}</span>
+                      </div>
+                      {item.badge > 0 && (
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-white text-blue-600' : 'bg-rose-500 text-white'}`}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </nav>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 space-y-3">
-              <div className="flex items-center justify-between px-2">
-                <span className="text-[11px] font-bold text-slate-400">Mode Sombre</span>
+            {/* Zone Sauvegarde & Apparence */}
+            <div className="pt-4 border-t border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[11px] font-semibold text-slate-400">Apparence</span>
                 <button
                   onClick={() => setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, darkMode: !prev.themeSettings.darkMode } }))}
-                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-slate-300"
+                  className="tactile-btn px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-zinc-800 text-xs font-bold flex items-center gap-1.5"
                 >
-                  <Icon name={data.themeSettings?.darkMode ? 'sun' : 'moon'} className="w-4 h-4" />
+                  <Icon name={data.themeSettings.darkMode ? 'sun' : 'moon'} className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{data.themeSettings.darkMode ? 'Clair' : 'Sombre'}</span>
                 </button>
               </div>
-
               <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => {
-                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
-                    const dl = document.createElement('a');
-                    dl.setAttribute("href", dataStr);
-                    dl.setAttribute("download", "edutrack_backup.json");
-                    document.body.appendChild(dl);
-                    dl.click();
-                    dl.remove();
-                    showToast('Export réussi');
-                  }}
-                  className="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-bold text-slate-600 dark:text-slate-300"
-                >
-                  Exporter
+                <button onClick={handleExport} className="tactile-btn py-2.5 px-2.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                  <Icon name="download" className="w-3.5 h-3.5" />
+                  <span>Exporter</span>
                 </button>
-                <label className="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 text-center cursor-pointer">
-                  Importer
-                  <input type="file" accept=".json" className="hidden" onChange={(e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const r = new FileReader();
-                    r.onload = (evt) => {
-                      try {
-                        setData(JSON.parse(evt.target.result));
-                        showToast('Données importées');
-                      } catch (err) {
-                        showToast('Erreur fichier');
-                      }
-                    };
-                    r.readAsText(file);
-                  }} />
+                <label className="tactile-btn py-2.5 px-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                  <Icon name="upload" className="w-3.5 h-3.5" />
+                  <span>Importer</span>
+                  <input type="file" accept=".json" onChange={handleImport} className="hidden" />
                 </label>
               </div>
             </div>
           </aside>
 
-          {/* CONTENU PRINCIPAL */}
-          <main className="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen">
-            <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
-                  {activeTab === 'dashboard' && 'Tableau de bord'}
-                  {activeTab === 'grades' && 'Matières & Notes'}
-                  {activeTab === 'bulletin' && 'Bulletin & Objectifs'}
-                  {activeTab === 'simulator' && 'Simulateur "Et si..."'}
-                  {activeTab === 'schedule' && 'Emploi du temps'}
-                  {activeTab === 'todos' && 'Devoirs & Tâches'}
-                  {activeTab === 'customization' && 'Personnalisation & Fonds d’écran'}
-                </h2>
-                <p className="text-xs text-slate-400 font-medium">Gestion scolaire fluide et sur-mesure.</p>
-              </div>
-
-              <div className="flex items-center gap-1 bg-white/80 dark:bg-[#161619]/90 p-1.5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm">
-                {['T1', 'T2', 'T3', 'ALL'].map(term => (
-                  <button
-                    key={term}
-                    onClick={() => setCurrentTerm(term)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${currentTerm === term ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800'}`}
-                  >
-                    {term === 'ALL' ? 'Année' : term}
-                  </button>
-                ))}
-              </div>
-            </header>
-
-            {activeTab === 'dashboard' && <DashboardView data={data} currentTerm={currentTerm} computeGeneralAverage={computeGeneralAverage} computeSubjectAverage={computeSubjectAverage} />}
-            {activeTab === 'grades' && <GradesView data={data} setData={setData} showToast={showToast} currentTerm={currentTerm} computeSubjectAverage={computeSubjectAverage} />}
-            {activeTab === 'bulletin' && <BulletinView data={data} setData={setData} showToast={showToast} currentTerm={currentTerm} computeSubjectAverage={computeSubjectAverage} />}
-            {activeTab === 'simulator' && <SimulatorView data={data} computeGeneralAverage={computeGeneralAverage} />}
-            {activeTab === 'schedule' && <ScheduleView data={data} setData={setData} showToast={showToast} />}
-            {activeTab === 'todos' && <TodosView data={data} setData={setData} showToast={showToast} />}
-            {activeTab === 'customization' && <CustomizationView data={data} setData={setData} showToast={showToast} />}
+          {/* CONTENU PRINCIPAL AVEC TRANSITION ANIMÉE À CHAQUE ONGLET */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-6xl w-full mx-auto relative z-10">
+            <div key={activeTab} className="animate-fade-in-up">
+              {activeTab === 'dashboard' && (
+                <DashboardView
+                  data={data}
+                  currentTerm={currentTerm}
+                  setCurrentTerm={setCurrentTerm}
+                  computeSubjectAverage={computeSubjectAverage}
+                  computeGeneralAverage={computeGeneralAverage}
+                  setActiveTab={setActiveTab}
+                />
+              )}
+              {activeTab === 'grades' && (
+                <GradesView
+                  data={data}
+                  setData={setData}
+                  currentTerm={currentTerm}
+                  setCurrentTerm={setCurrentTerm}
+                  computeSubjectAverage={computeSubjectAverage}
+                  showToast={showToast}
+                />
+              )}
+              {activeTab === 'bulletin' && (
+                <BulletinView
+                  data={data}
+                  setData={setData}
+                  showToast={showToast}
+                />
+              )}
+              {activeTab === 'simulator' && (
+                <SimulatorView
+                  data={data}
+                  computeGeneralAverage={computeGeneralAverage}
+                />
+              )}
+              {activeTab === 'schedule' && (
+                <ScheduleView
+                  data={data}
+                  setData={setData}
+                  showToast={showToast}
+                />
+              )}
+              {activeTab === 'todos' && (
+                <TodosView
+                  data={data}
+                  setData={setData}
+                  showToast={showToast}
+                />
+              )}
+              {activeTab === 'custom' && (
+                <CustomizationView
+                  data={data}
+                  setData={setData}
+                  handleExport={handleExport}
+                  handleImport={handleImport}
+                  showToast={showToast}
+                />
+              )}
+            </div>
           </main>
+
+          {/* DOCK FLOTTANT MOBILE (NAVIGATION TACTILE EN 1 POUCE) */}
+          <nav className="lg:hidden fixed bottom-3 left-3 right-3 z-40 glass-surface border border-slate-200/80 dark:border-zinc-800/90 rounded-3xl px-2 py-1.5 shadow-2xl flex items-center justify-around">
+            {navItems.map(item => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-200 ${
+                    isActive
+                      ? 'bg-blue-600 text-white scale-105 shadow-md shadow-blue-600/30'
+                      : 'text-slate-500 dark:text-slate-400 active:scale-90'
+                  }`}
+                >
+                  <Icon name={item.icon} className="w-4 h-4" />
+                  <span className="text-[9px] font-extrabold mt-0.5 tracking-tight">{item.label}</span>
+                  {item.badge > 0 && !isActive && (
+                    <span className="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
       );
     }
 
-    function DashboardView({ data, currentTerm, computeGeneralAverage, computeSubjectAverage }) {
+    // --- 1. TABLEAU DE BORD & INDICATEURS DE MOTIVATION ---
+    function DashboardView({ data, currentTerm, setCurrentTerm, computeSubjectAverage, computeGeneralAverage, setActiveTab }) {
       const generalAvg = computeGeneralAverage(currentTerm);
-      const mention = generalAvg >= 16 ? 'Très Bien 🌟' : generalAvg >= 14 ? 'Bien ✨' : generalAvg >= 12 ? 'Assez Bien 👍' : generalAvg >= 10 ? 'Passable 💡' : 'Insuffisant ⚠️';
+
+      const getMentionInfo = (avg) => {
+        if (avg === null) return { label: 'Aucune note enregistrée', color: 'text-slate-400', nextLabel: 'Moyenne (10/20)', diff: null };
+        if (avg >= 18) return { label: 'Félicitations du Jury 🏆', color: 'text-amber-400', nextLabel: 'Excellence maximale atteinte !', diff: 0 };
+        if (avg >= 16) return { label: 'Mention Très Bien 🌟', color: 'text-emerald-400', nextLabel: 'Félicitations (18/20)', diff: (18 - avg).toFixed(2) };
+        if (avg >= 14) return { label: 'Mention Bien ✨', color: 'text-blue-400', nextLabel: 'Très Bien (16/20)', diff: (16 - avg).toFixed(2) };
+        if (avg >= 12) return { label: 'Mention Assez Bien 👍', color: 'text-indigo-400', nextLabel: 'Bien (14/20)', diff: (14 - avg).toFixed(2) };
+        if (avg >= 10) return { label: 'Admis / Passable ✅', color: 'text-teal-400', nextLabel: 'Assez Bien (12/20)', diff: (12 - avg).toFixed(2) };
+        return { label: 'En difficulté ⚠️', color: 'text-rose-400', nextLabel: 'Moyenne (10/20)', diff: (10 - avg).toFixed(2) };
+      };
+
+      const mention = getMentionInfo(generalAvg);
+
+      const subjectStats = useMemo(() => {
+        return data.subjects
+          .map(s => ({ ...s, avg: computeSubjectAverage(s.id, currentTerm) }))
+          .filter(s => s.avg !== null)
+          .sort((a, b) => b.avg - a.avg);
+      }, [data, currentTerm]);
+
+      const strongest = subjectStats[0] || null;
+      const weakest = subjectStats.length > 1 ? subjectStats[subjectStats.length - 1] : null;
 
       return (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Moyenne Générale ({currentTerm})</span>
-              <div className="text-3xl font-black mt-2 text-blue-500">{generalAvg}/20</div>
-              <p className="text-xs font-semibold text-emerald-500 mt-1">{mention}</p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Tableau de bord</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Tes résultats et objectifs en un coup d’œil.</p>
             </div>
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Matières enregistrées</span>
-              <div className="text-3xl font-black mt-2 text-purple-500">{data.subjects.length}</div>
-              <p className="text-xs font-semibold text-slate-400 mt-1">Actives au programme</p>
-            </div>
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Notes enregistrées</span>
-              <div className="text-3xl font-black mt-2 text-emerald-500">{data.grades.length}</div>
-              <p className="text-xs font-semibold text-slate-400 mt-1">Devoirs & Compositions</p>
-            </div>
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Devoirs à faire</span>
-              <div className="text-3xl font-black mt-2 text-rose-500">{data.todos.filter(t => !t.done).length}</div>
-              <p className="text-xs font-semibold text-slate-400 mt-1">En attente</p>
+            <div className="inline-flex p-1 rounded-2xl glass-surface border border-slate-200/80 dark:border-zinc-800 self-start">
+              {['T1', 'T2', 'T3', 'ALL'].map(t => (
+                <button
+                  key={t}
+                  onClick={() => setCurrentTerm(t)}
+                  className={`tactile-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${
+                    currentTerm === t ? 'bg-blue-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {t === 'ALL' ? 'Année' : t}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-            <h3 className="text-sm font-extrabold mb-4">Aperçu par Matière</h3>
-            <div className="space-y-3">
+          {/* Cartes KPI Interactives */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 shadow-lg">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Moyenne Générale</span>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/15 text-blue-500">
+                  {currentTerm === 'ALL' ? 'Annuelle' : `Trimestre ${currentTerm}`}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-4xl font-black tracking-tight text-blue-600 dark:text-blue-400">
+                  <AnimatedNumber value={generalAvg} />
+                </span>
+                <span className="text-sm font-bold text-slate-400">/ 20</span>
+              </div>
+              <p className={`text-xs font-extrabold mt-2 ${mention.color}`}>{mention.label}</p>
+              {mention.diff > 0 && (
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Encore <span className="font-bold text-slate-700 dark:text-slate-200">+{mention.diff} pts</span> pour {mention.nextLabel}
+                </p>
+              )}
+            </div>
+
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 shadow-lg">
+              <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider block mb-3">Point Fort 💪</span>
+              {strongest ? (
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className={`w-3.5 h-3.5 rounded-full ${getColorObj(strongest.color).bg}`}></span>
+                    <h3 className="text-base font-extrabold truncate">{strongest.name}</h3>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="text-3xl font-black text-emerald-500">
+                      <AnimatedNumber value={strongest.avg} />
+                    </span>
+                    <span className="text-xs text-slate-400">/ 20 (Coef. {strongest.coef})</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1.5">Ta meilleure matière sur cette période.</p>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 mt-4">Ajoute des notes pour révéler ton point fort.</p>
+              )}
+            </div>
+
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 shadow-lg">
+              <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider block mb-3">À Surveiller 🎯</span>
+              {weakest ? (
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className={`w-3.5 h-3.5 rounded-full ${getColorObj(weakest.color).bg}`}></span>
+                    <h3 className="text-base font-extrabold truncate">{weakest.name}</h3>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="text-3xl font-black text-amber-500">
+                      <AnimatedNumber value={weakest.avg} />
+                    </span>
+                    <span className="text-xs text-slate-400">/ 20 (Coef. {weakest.coef})</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1.5">Matière prioritaire pour gagner des points.</p>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 mt-4">Évalue au moins deux matières.</p>
+              )}
+            </div>
+          </div>
+
+          {/* Graphique de progression fluide */}
+          <div className="p-6 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 shadow-lg">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h3 className="text-sm font-extrabold">Progression par Matière</h3>
+                <p className="text-[11px] text-slate-400">Moyennes calculées et pondérées par le coefficient de chaque matière</p>
+              </div>
+              <button onClick={() => setActiveTab('grades')} className="tactile-btn px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-500 text-xs font-extrabold">
+                Gérer mes notes →
+              </button>
+            </div>
+
+            <div className="space-y-4">
               {data.subjects.map(sub => {
                 const avg = computeSubjectAverage(sub.id, currentTerm);
                 const colorObj = getColorObj(sub.color);
-                const pct = avg !== null ? (avg / 20) * 100 : 0;
+                const pct = avg !== null ? Math.min(100, (avg / 20) * 100) : 0;
                 return (
-                  <div key={sub.id} className="space-y-1">
-                    <div className="flex justify-between text-xs font-bold">
-                      <span>{sub.name} (Coef. {sub.coef})</span>
-                      <span className={colorObj.text}>{avg !== null ? `${avg}/20` : 'Pas de note'}</span>
+                  <div key={sub.id} className="group space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold text-white shadow-sm ${colorObj.bg}`}>
+                          Coef. {sub.coef}
+                        </span>
+                        <span className="font-bold group-hover:text-blue-500 transition-colors">{sub.name}</span>
+                      </div>
+                      <span className="font-black">{avg !== null ? `${avg.toFixed(2)} / 20` : 'N/A'}</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
-                      <div className={`h-full rounded-full ${colorObj.bg}`} style={{ width: `${pct}%` }}></div>
+                    <div className="w-full h-3 rounded-full bg-slate-200/70 dark:bg-zinc-800/90 overflow-hidden p-0.5">
+                      <div
+                        style={{ width: `${pct}%`, transition: 'width 0.75s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+                        className={`h-full rounded-full ${colorObj.bg}`}
+                      />
                     </div>
                   </div>
                 );
@@ -528,30 +822,51 @@
       );
     }
 
-    function GradesView({ data, setData, showToast, currentTerm, computeSubjectAverage }) {
-      const [filterTerm, setFilterTerm] = useState('ALL');
-      const [filterSubject, setFilterSubject] = useState('ALL');
+    // --- 2. MATIÈRES & NOTES ---
+    function GradesView({ data, setData, currentTerm, setCurrentTerm, computeSubjectAverage, showToast }) {
       const [searchQuery, setSearchQuery] = useState('');
+      const [selectedSubjectFilter, setSelectedSubjectFilter] = useState('ALL');
+
       const [subjectModal, setSubjectModal] = useState({ open: false, editing: null });
       const [subForm, setSubForm] = useState({ name: '', coef: 2, color: 'blue' });
+
       const [gradeModal, setGradeModal] = useState({ open: false, editing: null });
       const [gradeForm, setGradeForm] = useState({
-        subjectId: data.subjects[0]?.id || '', title: '', type: 'Devoir', value: '', scale: 20, coef: 1, term: 'T1', date: new Date().toISOString().split('T')[0]
+        subjectId: data.subjects[0]?.id || '',
+        title: '',
+        type: 'Devoir',
+        value: '',
+        scale: 20,
+        term: 'T1',
+        date: new Date().toISOString().split('T')[0]
       });
 
       const handleSaveSubject = (e) => {
         e.preventDefault();
         if (!subForm.name.trim()) return;
+        const coef = Math.max(1, parseFloat(subForm.coef) || 1);
+
         if (subjectModal.editing) {
-          setData(prev => ({ ...prev, subjects: prev.subjects.map(s => s.id === subjectModal.editing.id ? { ...s, ...subForm } : s) }));
-          showToast('Matière modifiée');
+          setData(prev => ({
+            ...prev,
+            subjects: prev.subjects.map(s => s.id === subjectModal.editing.id ? { ...s, name: subForm.name.trim(), coef, color: subForm.color } : s)
+          }));
+          showToast('Matière mise à jour');
         } else {
-          const newSub = { id: 'sub-' + Date.now(), ...subForm };
+          const newSub = { id: 'sub-' + Date.now(), name: subForm.name.trim(), coef, color: subForm.color };
           setData(prev => ({ ...prev, subjects: [...prev.subjects, newSub] }));
           showToast('Matière ajoutée');
         }
         setSubjectModal({ open: false, editing: null });
-        setSubForm({ name: '', coef: 2, color: 'blue' });
+      };
+
+      const handleDeleteSubject = (subId) => {
+        setData(prev => ({
+          ...prev,
+          subjects: prev.subjects.filter(s => s.id !== subId),
+          grades: prev.grades.filter(g => g.subjectId !== subId)
+        }));
+        showToast('Matière supprimée');
       };
 
       const handleSaveGrade = (e) => {
@@ -559,117 +874,188 @@
         if (!gradeForm.title.trim() || gradeForm.value === '') return;
         const val = parseFloat(gradeForm.value);
         const scale = parseFloat(gradeForm.scale);
-        if (isNaN(val) || isNaN(scale)) return;
+        if (isNaN(val) || isNaN(scale) || scale <= 0) return;
 
         if (gradeModal.editing) {
-          setData(prev => ({ ...prev, grades: prev.grades.map(g => g.id === gradeModal.editing.id ? { ...g, ...gradeForm, value: val, scale, coef: Number(gradeForm.coef) } : g) }));
+          setData(prev => ({
+            ...prev,
+            grades: prev.grades.map(g => g.id === gradeModal.editing.id ? { ...g, ...gradeForm, value: val, scale } : g)
+          }));
           showToast('Note modifiée');
         } else {
-          const newG = { id: 'g-' + Date.now(), ...gradeForm, value: val, scale, coef: Number(gradeForm.coef) };
+          const newG = { id: 'g-' + Date.now(), ...gradeForm, value: val, scale };
           setData(prev => ({ ...prev, grades: [newG, ...prev.grades] }));
           showToast('Note ajoutée');
         }
         setGradeModal({ open: false, editing: null });
       };
 
-      const visibleGrades = useMemo(() => {
-        return data.grades
-          .filter(g => (filterTerm === 'ALL' || g.term === filterTerm))
-          .filter(g => (filterSubject === 'ALL' || g.subjectId === filterSubject))
-          .filter(g => {
-            if (!searchQuery.trim()) return true;
-            const q = searchQuery.toLowerCase();
-            const subName = data.subjects.find(s => s.id === g.subjectId)?.name.toLowerCase() || '';
-            return g.title.toLowerCase().includes(q) || subName.includes(q) || g.type.toLowerCase().includes(q);
-          })
-          .sort((a, b) => new Date(b.date) - new Date(a.date));
-      }, [data.grades, data.subjects, filterTerm, filterSubject, searchQuery]);
+      const filteredGrades = useMemo(() => {
+        return data.grades.filter(g => {
+          const sub = data.subjects.find(s => s.id === g.subjectId);
+          const matchTerm = currentTerm === 'ALL' || g.term === currentTerm;
+          const matchSub = selectedSubjectFilter === 'ALL' || g.subjectId === selectedSubjectFilter;
+          const q = searchQuery.toLowerCase();
+          const matchSearch = !q || g.title.toLowerCase().includes(q) || (sub && sub.name.toLowerCase().includes(q)) || g.type.toLowerCase().includes(q);
+          return matchTerm && matchSub && matchSearch;
+        });
+      }, [data, currentTerm, selectedSubjectFilter, searchQuery]);
 
       return (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-extrabold text-slate-500 uppercase">Matières & Coefficients</h3>
-            <div className="flex items-center gap-2">
-              <button onClick={() => { setSubForm({ name: '', coef: 2, color: 'blue' }); setSubjectModal({ open: true, editing: null }); }} className="px-4 py-2 rounded-2xl bg-slate-200 dark:bg-zinc-800 text-xs font-bold">+ Matière</button>
-              <button onClick={() => { setGradeForm({ subjectId: data.subjects[0]?.id || '', title: '', type: 'Devoir', value: '', scale: 20, coef: 1, term: currentTerm === 'ALL' ? 'T1' : currentTerm, date: new Date().toISOString().split('T')[0] }); setGradeModal({ open: true, editing: null }); }} className="px-4 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold shadow-md shadow-blue-600/25">+ Nouvelle Note</button>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Matières & Notes</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Chaque note utilise automatiquement le coefficient de sa matière.</p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={() => { setSubForm({ name: '', coef: 2, color: 'blue' }); setSubjectModal({ open: true, editing: null }); }}
+                className="tactile-btn px-4 py-2.5 rounded-2xl glass-surface border border-slate-200/80 dark:border-zinc-700 text-xs font-extrabold"
+              >
+                + Matière
+              </button>
+              <button
+                onClick={() => {
+                  setGradeForm({
+                    subjectId: data.subjects[0]?.id || '',
+                    title: '',
+                    type: 'Devoir',
+                    value: '',
+                    scale: 20,
+                    term: currentTerm === 'ALL' ? 'T1' : currentTerm,
+                    date: new Date().toISOString().split('T')[0]
+                  });
+                  setGradeModal({ open: true, editing: null });
+                }}
+                className="tactile-btn px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-extrabold shadow-lg shadow-blue-600/25"
+              >
+                + Nouvelle Note
+              </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Cartes des Matières */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {data.subjects.map(sub => {
               const avg = computeSubjectAverage(sub.id, currentTerm);
               const colorObj = getColorObj(sub.color);
               return (
-                <div key={sub.id} className="p-4 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md relative group">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className={`w-3 h-3 rounded-full ${colorObj.bg}`}></span>
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => { setSubForm({ name: sub.name, coef: sub.coef, color: sub.color }); setSubjectModal({ open: true, editing: sub }); }} className="p-1 text-slate-400 hover:text-blue-500"><Icon name="edit" className="w-3.5 h-3.5" /></button>
-                      <button onClick={() => setData(prev => ({ ...prev, subjects: prev.subjects.filter(s => s.id !== sub.id), grades: prev.grades.filter(g => g.subjectId !== sub.id) }))} className="p-1 text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-3.5 h-3.5" /></button>
+                <div key={sub.id} className="tactile-card p-4 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 shadow-md flex flex-col justify-between">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${colorObj.bg}`}></span>
+                      <h3 className="text-sm font-extrabold truncate">{sub.name}</h3>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => { setSubForm({ name: sub.name, coef: sub.coef, color: sub.color }); setSubjectModal({ open: true, editing: sub }); }}
+                        className="tactile-btn p-1.5 rounded-xl text-slate-400 hover:text-blue-500 hover:bg-slate-200/60 dark:hover:bg-zinc-800"
+                      >
+                        <Icon name="edit" className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteSubject(sub.id)}
+                        className="tactile-btn p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-slate-200/60 dark:hover:bg-zinc-800"
+                      >
+                        <Icon name="trash" className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
-                  <h4 className="text-sm font-bold truncate">{sub.name}</h4>
-                  <div className="flex items-end justify-between mt-3">
-                    <span className="text-xs text-slate-400">Coef. {sub.coef}</span>
-                    <span className={`text-base font-black ${colorObj.text}`}>{avg !== null ? `${avg}/20` : '-'}</span>
+                  <div className="mt-4 flex items-baseline justify-between">
+                    <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold text-white shadow-sm ${colorObj.bg}`}>
+                      Coef. {sub.coef}
+                    </span>
+                    <span className="text-lg font-black">
+                      {avg !== null ? `${avg.toFixed(2)}/20` : '--/20'}
+                    </span>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* BARRE DE RECHERCHE ET FILTRES */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-            <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-              {['ALL', 'T1', 'T2', 'T3'].map(t => (
-                <button key={t} onClick={() => setFilterTerm(t)} className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${filterTerm === t ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'}`}>
-                  {t === 'ALL' ? 'Tous les trimestres' : t}
-                </button>
-              ))}
+          {/* Barre de recherche & Filtres */}
+          <div className="p-4 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 shadow-md flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <div className="relative flex-1">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <Icon name="search" className="w-4 h-4" />
+              </span>
+              <input
+                type="text"
+                placeholder="Rechercher une note, une matière, un devoir..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100/80 dark:bg-zinc-900/90 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
             </div>
-
-            <div className="flex items-center gap-2.5 w-full md:w-auto">
-              <div className="relative flex-1 md:w-64">
-                <input
-                  type="text"
-                  placeholder="Rechercher une note ou matière..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <div className="absolute left-2.5 top-2 text-slate-400">
-                  <Icon name="search" className="w-3.5 h-3.5" />
-                </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex p-1 rounded-xl bg-slate-100/80 dark:bg-zinc-900/90">
+                {['ALL', 'T1', 'T2', 'T3'].map(t => (
+                  <button
+                    key={t}
+                    onClick={() => setCurrentTerm(t)}
+                    className={`tactile-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${currentTerm === t ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+                  >
+                    {t === 'ALL' ? 'Tous' : t}
+                  </button>
+                ))}
               </div>
-
-              <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)} className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+              <select
+                value={selectedSubjectFilter}
+                onChange={e => setSelectedSubjectFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-zinc-900/90 text-xs font-bold focus:outline-none"
+              >
                 <option value="ALL">Toutes les matières</option>
                 {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
           </div>
 
+          {/* Liste des Notes */}
           <div className="space-y-2.5">
-            {visibleGrades.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-xs font-semibold">Aucune note trouvée.</div>
+            {filteredGrades.length === 0 ? (
+              <div className="p-8 text-center rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 text-xs text-slate-400">
+                Aucune note trouvée pour ces critères.
+              </div>
             ) : (
-              visibleGrades.map(g => {
+              filteredGrades.map(g => {
                 const sub = data.subjects.find(s => s.id === g.subjectId);
                 const colorObj = getColorObj(sub?.color);
                 return (
-                  <div key={g.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-sm backdrop-blur-md">
-                    <div className="flex items-center gap-3">
-                      <span className={`px-2 py-1 rounded-lg text-[10px] font-black ${colorObj.bg} text-white`}>{g.term}</span>
-                      <div>
-                        <h4 className="text-xs font-extrabold">{g.title}</h4>
-                        <p className="text-[11px] text-slate-400">{sub?.name || 'Matière'} • {g.date} • <span className="font-semibold text-blue-500">{g.type}</span> (Coef. {g.coef})</p>
+                  <div key={g.id} className="tactile-card p-4 rounded-2xl glass-surface border border-slate-200/80 dark:border-zinc-800/90 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-white text-xs font-black shadow-sm ${colorObj.bg}`}>
+                        {g.term}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-extrabold truncate">{g.title}</h4>
+                        <p className="text-[11px] text-slate-400 truncate">
+                          {sub?.name || 'Matière'} (Coef. {sub?.coef || 1}) • {g.date} • <span className="font-semibold text-blue-500">{g.type}</span>
+                        </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3 shrink-0">
                       <span className="text-sm font-black">{g.value} <span className="text-xs text-slate-400">/{g.scale}</span></span>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => { setGradeForm({ subjectId: g.subjectId, title: g.title, type: g.type, value: g.value, scale: g.scale, coef: g.coef, term: g.term, date: g.date }); setGradeModal({ open: true, editing: g }); }} className="p-1.5 text-slate-400 hover:text-blue-500"><Icon name="edit" className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => setData(prev => ({ ...prev, grades: prev.grades.filter(x => x.id !== g.id) }))} className="p-1.5 text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-3.5 h-3.5" /></button>
+                        <button
+                          onClick={() => {
+                            setGradeForm({ subjectId: g.subjectId, title: g.title, type: g.type, value: g.value, scale: g.scale, term: g.term, date: g.date });
+                            setGradeModal({ open: true, editing: g });
+                          }}
+                          className="tactile-btn p-1.5 text-slate-400 hover:text-blue-500"
+                        >
+                          <Icon name="edit" className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setData(prev => ({ ...prev, grades: prev.grades.filter(x => x.id !== g.id) }));
+                            showToast('Note supprimée');
+                          }}
+                          className="tactile-btn p-1.5 text-slate-400 hover:text-rose-500"
+                        >
+                          <Icon name="trash" className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -678,88 +1064,163 @@
             )}
           </div>
 
-          {/* MODALES */}
+          {/* Modale Matière */}
           {subjectModal.open && (
-            <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="w-full max-w-md bg-white dark:bg-[#161619] rounded-3xl p-6 border border-slate-200 dark:border-zinc-800 shadow-2xl">
-                <h3 className="text-base font-extrabold mb-4">{subjectModal.editing ? 'Modifier la matière' : 'Ajouter une matière'}</h3>
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="animate-scale-in w-full max-w-md rounded-3xl bg-white dark:bg-[#16161c] border border-slate-200 dark:border-zinc-800 p-6 shadow-2xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-extrabold">{subjectModal.editing ? 'Modifier la matière' : 'Nouvelle matière'}</h3>
+                  <button onClick={() => setSubjectModal({ open: false, editing: null })} className="tactile-btn p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                    <Icon name="close" className="w-4 h-4" />
+                  </button>
+                </div>
                 <form onSubmit={handleSaveSubject} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Nom</label>
-                    <input type="text" required value={subForm.name} onChange={e => setSubForm({ ...subForm, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Nom de la matière</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ex: Mathématiques"
+                      value={subForm.name}
+                      onChange={e => setSubForm({ ...subForm, name: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Coefficient</label>
-                    <input type="number" min="1" required value={subForm.coef} onChange={e => setSubForm({ ...subForm, coef: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Coefficient de la matière</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="1"
+                      max="20"
+                      required
+                      value={subForm.coef}
+                      onChange={e => setSubForm({ ...subForm, coef: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Couleur & Rôles Animés Nitro ✨</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Couleur / Rôle Nitro</label>
+                    <div className="grid grid-cols-3 gap-2">
                       {IOS_COLORS.map(c => (
-                        <button key={c.id} type="button" onClick={() => setSubForm({ ...subForm, color: c.id })} className={`py-2 px-2 rounded-xl text-xs font-bold ${c.bg} flex items-center justify-center ${subForm.color === c.id ? 'ring-2 ring-white scale-105 shadow-md' : 'opacity-80'}`}>
-                          <span className="text-white truncate">{c.name}</span>
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setSubForm({ ...subForm, color: c.id })}
+                          className={`tactile-btn p-2 rounded-xl text-[11px] font-bold flex items-center gap-2 border ${
+                            subForm.color === c.id ? 'border-blue-500 bg-blue-500/10' : 'border-slate-200 dark:border-zinc-800'
+                          }`}
+                        >
+                          <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${c.bg}`}></span>
+                          <span className="truncate">{c.name}</span>
                         </button>
                       ))}
                     </div>
                   </div>
                   <div className="pt-2 flex justify-end gap-2">
-                    <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Annuler</button>
-                    <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Enregistrer</button>
+                    <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="tactile-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Annuler</button>
+                    <button type="submit" className="tactile-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Enregistrer</button>
                   </div>
                 </form>
               </div>
             </div>
           )}
 
+          {/* Modale Note */}
           {gradeModal.open && (
-            <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="w-full max-w-md bg-white dark:bg-[#161619] rounded-3xl p-6 border border-slate-200 dark:border-zinc-800 shadow-2xl">
-                <h3 className="text-base font-extrabold mb-4">{gradeModal.editing ? 'Modifier la note' : 'Ajouter une note'}</h3>
-                <form onSubmit={handleSaveGrade} className="space-y-4">
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="animate-scale-in w-full max-w-md rounded-3xl bg-white dark:bg-[#16161c] border border-slate-200 dark:border-zinc-800 p-6 shadow-2xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-extrabold">{gradeModal.editing ? 'Modifier la note' : 'Ajouter une note'}</h3>
+                  <button onClick={() => setGradeModal({ open: false, editing: null })} className="tactile-btn p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                    <Icon name="close" className="w-4 h-4" />
+                  </button>
+                </div>
+                <form onSubmit={handleSaveGrade} className="space-y-3.5">
                   <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
-                    <select value={gradeForm.subjectId} onChange={e => setGradeForm({ ...gradeForm, subjectId: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
-                      {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    <select
+                      value={gradeForm.subjectId}
+                      onChange={e => setGradeForm({ ...gradeForm, subjectId: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none"
+                    >
+                      {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name} (Coef. {s.coef})</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Intitulé</label>
-                    <input type="text" required value={gradeForm.title} onChange={e => setGradeForm({ ...gradeForm, title: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ex: Devoir surveillé n°2"
+                      value={gradeForm.title}
+                      onChange={e => setGradeForm({ ...gradeForm, title: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Note</label>
-                      <input type="number" step="0.25" required value={gradeForm.value} onChange={e => setGradeForm({ ...gradeForm, value: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Note obtenue</label>
+                      <input
+                        type="number"
+                        step="0.25"
+                        min="0"
+                        required
+                        placeholder="15.5"
+                        value={gradeForm.value}
+                        onChange={e => setGradeForm({ ...gradeForm, value: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Barème</label>
-                      <input type="number" required value={gradeForm.scale} onChange={e => setGradeForm({ ...gradeForm, scale: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Barème (/)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        value={gradeForm.scale}
+                        onChange={e => setGradeForm({ ...gradeForm, scale: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2.5">
                     <div>
                       <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Type</label>
-                      <select value={gradeForm.type} onChange={e => setGradeForm({ ...gradeForm, type: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                      <select
+                        value={gradeForm.type}
+                        onChange={e => setGradeForm({ ...gradeForm, type: e.target.value })}
+                        className="w-full px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none"
+                      >
                         <option value="Devoir">Devoir</option>
                         <option value="Composition">Composition</option>
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Trimestre</label>
-                      <select value={gradeForm.term} onChange={e => setGradeForm({ ...gradeForm, term: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                      <select
+                        value={gradeForm.term}
+                        onChange={e => setGradeForm({ ...gradeForm, term: e.target.value })}
+                        className="w-full px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-semibold focus:outline-none"
+                      >
                         <option value="T1">T1</option>
                         <option value="T2">T2</option>
                         <option value="T3">T3</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Coef</label>
-                      <input type="number" min="1" value={gradeForm.coef} onChange={e => setGradeForm({ ...gradeForm, coef: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
+                      <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Date</label>
+                      <input
+                        type="date"
+                        value={gradeForm.date}
+                        onChange={e => setGradeForm({ ...gradeForm, date: e.target.value })}
+                        className="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-[11px] font-semibold focus:outline-none"
+                      />
                     </div>
                   </div>
                   <div className="pt-2 flex justify-end gap-2">
-                    <button type="button" onClick={() => setGradeModal({ open: false, editing: null })} className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Annuler</button>
-                    <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Enregistrer</button>
+                    <button type="button" onClick={() => setGradeModal({ open: false, editing: null })} className="tactile-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Annuler</button>
+                    <button type="submit" className="tactile-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Enregistrer</button>
                   </div>
                 </form>
               </div>
@@ -769,100 +1230,229 @@
       );
     }
 
-    function BulletinView({ data, setData, showToast, currentTerm, computeSubjectAverage }) {
-      const activeT = currentTerm === 'ALL' ? 'T1' : currentTerm;
-      const [targetAvg, setTargetAvg] = useState(14);
+    // --- 3. BULLETIN OFFICIEL & FORMULE SPÉCIFIQUE ---
+    function BulletinView({ data, setData }) {
+      const [term, setTerm] = useState('T1');
+      const [targetAnnual, setTargetAnnual] = useState(14);
 
-      const getCompNote = (subId, term) => {
-        const comps = data.grades.filter(g => g.subjectId === subId && g.term === term && g.type === 'Composition');
-        if (comps.length > 0) return (comps[comps.length - 1].value / comps[comps.length - 1].scale) * 20;
-        return computeSubjectAverage(subId, term) || 10;
-      };
+      const computeBulletinForTerm = (t) => {
+        let totalWeighted = 0;
+        let totalCoefs = 0;
 
-      const getClassAvg = (subId, term) => data.classAverages?.[subId]?.[term] || 12;
+        const rows = data.subjects.map(sub => {
+          const termGrades = data.grades.filter(g => g.subjectId === sub.id && g.term === t);
+          const devoirGrades = termGrades.filter(g => g.type === 'Devoir');
+          const compoGrades = termGrades.filter(g => g.type === 'Composition');
 
-      const getOfficialSubAvg = (subId, term) => {
-        const classAvg = getClassAvg(subId, term);
-        const compNote = getCompNote(subId, term);
-        return Number(((classAvg + (compNote * 2)) / 3).toFixed(2));
-      };
+          const manualClassAvg = data.classAverages?.[sub.id]?.[t];
+          let autoDevoirAvg = null;
+          if (devoirGrades.length > 0) {
+            const sumD = devoirGrades.reduce((acc, g) => acc + (g.value / g.scale) * 20, 0);
+            autoDevoirAvg = Number((sumD / devoirGrades.length).toFixed(2));
+          }
 
-      const officialGeneralAvg = useMemo(() => {
-        let totalW = 0;
-        let totalC = 0;
-        data.subjects.forEach(sub => {
-          const avg = getOfficialSubAvg(sub.id, activeT);
-          totalW += avg * sub.coef;
-          totalC += sub.coef;
+          const classAvgUsed = (manualClassAvg !== undefined && manualClassAvg !== '' && !isNaN(manualClassAvg))
+            ? Number(manualClassAvg)
+            : autoDevoirAvg;
+
+          let compoAvg = null;
+          if (compoGrades.length > 0) {
+            const sumC = compoGrades.reduce((acc, g) => acc + (g.value / g.scale) * 20, 0);
+            compoAvg = Number((sumC / compoGrades.length).toFixed(2));
+          }
+
+          let finalSubAvg = null;
+          if (classAvgUsed !== null && compoAvg !== null) {
+            finalSubAvg = Number(((classAvgUsed + (compoAvg * 2)) / 3).toFixed(2));
+          } else if (compoAvg !== null) {
+            finalSubAvg = compoAvg;
+          } else if (classAvgUsed !== null) {
+            finalSubAvg = classAvgUsed;
+          }
+
+          if (finalSubAvg !== null) {
+            totalWeighted += finalSubAvg * sub.coef;
+            totalCoefs += sub.coef;
+          }
+
+          return {
+            sub,
+            classAvgUsed,
+            isManual: manualClassAvg !== undefined && manualClassAvg !== '' && !isNaN(manualClassAvg),
+            compoAvg,
+            finalSubAvg
+          };
         });
-        const behavior = data.behaviorNotes?.[activeT] || 15;
-        totalW += behavior * 1;
-        totalC += 1;
-        return Number((totalW / totalC).toFixed(2));
-      }, [data, activeT]);
+
+        const behavior = Number(data.behaviorNotes?.[t] ?? 16);
+        totalWeighted += behavior * 1;
+        totalCoefs += 1;
+
+        const termAverage = totalCoefs > 0 ? Number((totalWeighted / totalCoefs).toFixed(2)) : null;
+        return { rows, behavior, termAverage, totalCoefs };
+      };
+
+      const bT1 = computeBulletinForTerm('T1');
+      const bT2 = computeBulletinForTerm('T2');
+      const bT3 = computeBulletinForTerm('T3');
+      const currentBulletin = term === 'T1' ? bT1 : term === 'T2' ? bT2 : bT3;
+
+      const validTerms = [bT1.termAverage, bT2.termAverage, bT3.termAverage].filter(v => v !== null);
+      const annualAverage = validTerms.length > 0
+        ? Number((validTerms.reduce((a, b) => a + b, 0) / validTerms.length).toFixed(2))
+        : null;
+
+      const requiredT3 = useMemo(() => {
+        const t1Val = bT1.termAverage ?? 0;
+        const t2Val = bT2.termAverage ?? 0;
+        return Number(((targetAnnual * 3) - t1Val - t2Val).toFixed(2));
+      }, [bT1.termAverage, bT2.termAverage, targetAnnual]);
+
+      const handleClassAvgChange = (subId, val) => {
+        setData(prev => ({
+          ...prev,
+          classAverages: {
+            ...prev.classAverages,
+            [subId]: {
+              ...(prev.classAverages?.[subId] || {}),
+              [term]: val === '' ? '' : parseFloat(val)
+            }
+          }
+        }));
+      };
 
       return (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Moyenne Officielle ({activeT})</span>
-              <div className="text-3xl font-black mt-2 text-blue-500">{officialGeneralAvg}/20</div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Bulletin Officiel</h2>
+              <p className="text-xs text-slate-400 mt-0.5">((Moyenne de classe + (Note de composition × 2)) / 3) + Conduite (Coef. 1)</p>
             </div>
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Note de Conduite ({activeT})</span>
-              <div className="flex items-center gap-3 mt-2">
-                <input type="number" min="0" max="20" value={data.behaviorNotes?.[activeT] || 15} onChange={(e) => setData(prev => ({ ...prev, behaviorNotes: { ...(prev.behaviorNotes || {}), [activeT]: Number(e.target.value) } }))} className="w-20 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm font-black focus:outline-none" />
-                <span className="text-xs text-slate-400 font-bold">/20 (Coef. 1)</span>
-              </div>
-            </div>
-            <div className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <span className="text-xs font-bold text-slate-400">Objectif Cible</span>
-              <div className="flex items-center gap-3 mt-2">
-                <input type="number" step="0.5" value={targetAvg} onChange={e => setTargetAvg(Number(e.target.value))} className="w-20 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm font-black focus:outline-none" />
-                <span className="text-xs font-bold text-emerald-500">{officialGeneralAvg >= targetAvg ? 'Atteint ! 🎉' : `Manque ${(targetAvg - officialGeneralAvg).toFixed(2)} pts`}</span>
-              </div>
+            <div className="inline-flex p-1 rounded-2xl glass-surface border border-slate-200/80 dark:border-zinc-800 self-start">
+              {['T1', 'T2', 'T3'].map(t => (
+                <button
+                  key={t}
+                  onClick={() => setTerm(t)}
+                  className={`tactile-btn px-4 py-1.5 rounded-xl text-xs font-extrabold ${
+                    term === t ? 'bg-blue-600 text-white shadow-md' : 'text-slate-500'
+                  }`}
+                >
+                  Trimestre {t}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md overflow-x-auto">
-            <h3 className="text-sm font-extrabold mb-4">Formule : ((Classe + (Composition * 2)) / 3)</h3>
-            <table className="w-full text-left border-collapse min-w-[600px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg">
+              <span className="text-xs font-bold text-slate-400 uppercase">Moyenne Bulletin ({term})</span>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="text-3xl font-black text-blue-500"><AnimatedNumber value={currentBulletin.termAverage} /></span>
+                <span className="text-xs text-slate-400">/ 20</span>
+              </div>
+            </div>
+
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg">
+              <span className="text-xs font-bold text-slate-400 uppercase">Moyenne Annuelle</span>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="text-3xl font-black text-emerald-500"><AnimatedNumber value={annualAverage} /></span>
+                <span className="text-xs text-slate-400">/ 20</span>
+              </div>
+            </div>
+
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg">
+              <label className="text-xs font-bold text-slate-400 uppercase block mb-2">Note de Conduite ({term} • Coef. 1)</label>
+              <input
+                type="number"
+                min="0"
+                max="20"
+                step="0.5"
+                value={currentBulletin.behavior}
+                onChange={e => {
+                  const v = Math.min(20, Math.max(0, parseFloat(e.target.value) || 0));
+                  setData(prev => ({
+                    ...prev,
+                    behaviorNotes: { ...prev.behaviorNotes, [term]: v }
+                  }));
+                }}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-sm font-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg overflow-x-auto">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-slate-400 uppercase">
-                  <th className="pb-3">Matière</th>
-                  <th className="pb-3">Coef</th>
-                  <th className="pb-3">Moyenne Classe</th>
-                  <th className="pb-3">Composition</th>
-                  <th className="pb-3 text-right">Moyenne Matière</th>
+                <tr className="border-b border-slate-200/70 dark:border-zinc-800 text-[11px] font-bold uppercase text-slate-400">
+                  <th className="p-4">Matière</th>
+                  <th className="p-4">Coef.</th>
+                  <th className="p-4">Moy. Classe (Auto/Manuel)</th>
+                  <th className="p-4">Compo ({term})</th>
+                  <th className="p-4">Moyenne Bulletin</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-xs font-semibold">
-                {data.subjects.map(sub => {
-                  const classAvg = getClassAvg(sub.id, activeT);
-                  const compNote = getCompNote(sub.id, activeT);
-                  const officialAvg = getOfficialSubAvg(sub.id, activeT);
-                  return (
-                    <tr key={sub.id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/40">
-                      <td className="py-3 font-bold">{sub.name}</td>
-                      <td className="py-3">{sub.coef}</td>
-                      <td className="py-3">
-                        <input type="number" step="0.5" value={classAvg} onChange={(e) => setData(prev => ({ ...prev, classAverages: { ...(prev.classAverages || {}), [sub.id]: { ...(prev.classAverages?.[sub.id] || {}), [activeT]: Number(e.target.value) } } }))} className="w-16 px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-bold" />
-                      </td>
-                      <td className="py-3">{compNote.toFixed(2)}/20</td>
-                      <td className="py-3 text-right font-black text-blue-500">{officialAvg}/20</td>
-                    </tr>
-                  );
-                })}
+              <tbody className="divide-y divide-slate-200/40 dark:divide-zinc-800/60 text-xs">
+                {currentBulletin.rows.map(({ sub, classAvgUsed, isManual, compoAvg, finalSubAvg }) => (
+                  <tr key={sub.id} className="hover:bg-slate-200/30 dark:hover:bg-zinc-900/40 transition-colors">
+                    <td className="p-4 font-extrabold">{sub.name}</td>
+                    <td className="p-4 font-bold text-slate-400">×{sub.coef}</td>
+                    <td className="p-4">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          max="20"
+                          placeholder={classAvgUsed !== null ? `${classAvgUsed} (auto)` : 'Auto'}
+                          value={data.classAverages?.[sub.id]?.[term] ?? ''}
+                          onChange={e => handleClassAvgChange(sub.id, e.target.value)}
+                          className="w-24 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <span className="text-[10px] text-slate-400">{isManual ? 'Manuel' : 'Auto'}</span>
+                      </div>
+                    </td>
+                    <td className="p-4 font-bold">{compoAvg !== null ? `${compoAvg}/20` : '--'}</td>
+                    <td className="p-4 font-black text-blue-500">{finalSubAvg !== null ? `${finalSubAvg}/20` : '--'}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 border border-blue-500/25">
+            <h3 className="text-sm font-extrabold mb-1">Simulateur d’Objectifs Annuels 🎯</h3>
+            <p className="text-xs text-slate-400 mb-4">Calcule la moyenne trimestrielle à viser au T3 selon tes résultats T1 ({bT1.termAverage ?? '--'}) et T2 ({bT2.termAverage ?? '--'}).</p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-bold">Moyenne annuelle visée :</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="1"
+                  max="20"
+                  value={targetAnnual}
+                  onChange={e => setTargetAnnual(parseFloat(e.target.value) || 10)}
+                  className="w-20 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 text-xs font-black border border-slate-200 dark:border-zinc-800"
+                />
+              </div>
+              <div className="text-xs font-bold">
+                Objectif requis au T3 :{' '}
+                <span className={`px-3 py-1 rounded-full font-black ${requiredT3 > 20 ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                  {requiredT3 > 20 ? `${requiredT3}/20 (Difficile)` : requiredT3 <= 0 ? 'Déjà atteint ! 🎉' : `${requiredT3} / 20`}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       );
     }
 
+    // --- 4. SIMULATEUR "ET SI..." ---
     function SimulatorView({ data, computeGeneralAverage }) {
       const [simGrades, setSimGrades] = useState([]);
-      const [form, setForm] = useState({ subjectId: data.subjects[0]?.id || '', value: 16, scale: 20, coef: 1 });
+      const [form, setForm] = useState({ subjectId: data.subjects[0]?.id || '', value: 16, scale: 20 });
+
+      const currentGeneral = computeGeneralAverage('ALL');
 
       const simulatedGeneral = useMemo(() => {
         let totalW = 0;
@@ -870,162 +1460,100 @@
         data.subjects.forEach(sub => {
           const subGrades = data.grades.filter(g => g.subjectId === sub.id);
           const simSubGrades = simGrades.filter(g => g.subjectId === sub.id);
-          let subW = 0;
-          let subC = 0;
-          subGrades.forEach(g => { subW += (g.value / g.scale) * 20 * g.coef; subC += g.coef; });
-          simSubGrades.forEach(g => { subW += (g.value / g.scale) * 20 * g.coef; subC += g.coef; });
-          if (subC > 0) {
-            totalW += (subW / subC) * sub.coef;
+          let subSum = 0;
+          let subCount = 0;
+          subGrades.forEach(g => { subSum += (g.value / g.scale) * 20; subCount += 1; });
+          simSubGrades.forEach(g => { subSum += (g.value / g.scale) * 20; subCount += 1; });
+          if (subCount > 0) {
+            totalW += (subSum / subCount) * sub.coef;
             totalC += sub.coef;
           }
         });
-        if (totalC === 0) return computeGeneralAverage('ALL');
+        if (totalC === 0) return currentGeneral;
         return Number((totalW / totalC).toFixed(2));
-      }, [data, simGrades]);
+      }, [data, simGrades, currentGeneral]);
+
+      const handleAddSim = (e) => {
+        e.preventDefault();
+        const sub = data.subjects.find(s => s.id === form.subjectId);
+        if (!sub) return;
+        const val = parseFloat(form.value);
+        const scale = parseFloat(form.scale);
+        if (isNaN(val) || isNaN(scale) || scale <= 0) return;
+        setSimGrades(prev => [...prev, { id: 'sim-' + Date.now(), subjectId: sub.id, subName: sub.name, value: val, scale }]);
+      };
+
+      const diff = (simulatedGeneral !== null && currentGeneral !== null)
+        ? Number((simulatedGeneral - currentGeneral).toFixed(2))
+        : 0;
 
       return (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xl flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase opacity-85">Simulateur en temps réel</span>
-              <div className="text-4xl font-black mt-1">{simulatedGeneral}/20</div>
-            </div>
-            {simGrades.length > 0 && <button onClick={() => setSimGrades([])} className="px-4 py-2 rounded-xl bg-white/20 text-xs font-bold">Réinitialiser</button>}
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Simulateur "Et si..." ✨</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Teste l’impact d’une prochaine note sur ta moyenne générale en temps réel.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <h3 className="text-sm font-extrabold mb-4">Ajouter une note hypothétique</h3>
-              <form onSubmit={(e) => { e.preventDefault(); const s = data.subjects.find(x => x.id === form.subjectId); if(s) setSimGrades(prev => [...prev, { ...form, id: Date.now(), subName: s.name }]); }} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
-                  <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
-                    {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Note</label>
-                    <input type="number" step="0.5" value={form.value} onChange={e => setForm({ ...form, value: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Barème</label>
-                    <input type="number" value={form.scale} onChange={e => setForm({ ...form, scale: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
-                  </div>
-                </div>
-                <button type="submit" className="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Simuler</button>
-              </form>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg">
+              <span className="text-xs font-bold text-slate-400 uppercase">Moyenne Actuelle</span>
+              <div className="mt-2 text-3xl font-black"><AnimatedNumber value={currentGeneral} /> <span className="text-xs text-slate-400">/ 20</span></div>
             </div>
-
-            <div className="md:col-span-2 p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-              <h3 className="text-sm font-extrabold mb-4">Notes virtuelles ({simGrades.length})</h3>
-              <div className="space-y-2.5">
-                {simGrades.length === 0 ? (
-                  <div className="text-center py-12 text-slate-400 text-xs font-semibold">Aucune simulation en cours.</div>
-                ) : (
-                  simGrades.map(sg => (
-                    <div key={sg.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
-                      <div>
-                        <h4 className="text-xs font-bold">{sg.subName}</h4>
-                        <p className="text-[10px] text-slate-400">Simulation (Coef. {sg.coef})</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-black text-blue-500">{sg.value}/{sg.scale}</span>
-                        <button onClick={() => setSimGrades(prev => prev.filter(x => x.id !== sg.id))} className="text-slate-400 hover:text-rose-500"><Icon name="close" className="w-4 h-4" /></button>
-                      </div>
-                    </div>
-                  ))
+            <div className="tactile-card p-5 rounded-3xl glass-surface border border-blue-500/40 shadow-lg">
+              <span className="text-xs font-bold text-blue-500 uppercase">Moyenne Simulée</span>
+              <div className="mt-2 flex items-baseline gap-3">
+                <span className="text-3xl font-black text-blue-500"><AnimatedNumber value={simulatedGeneral} /> <span className="text-xs text-slate-400">/ 20</span></span>
+                {simGrades.length > 0 && (
+                  <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${diff >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
+                    {diff >= 0 ? `+${diff}` : diff} pts
+                  </span>
                 )}
               </div>
             </div>
           </div>
-        </div>
-      );
-    }
 
-    function ScheduleView({ data, setData, showToast }) {
-      const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-      const [form, setForm] = useState({ day: 'Lundi', time: '08:00 - 10:00', subjectId: data.subjects[0]?.id || '', room: 'Salle 101' });
-
-      return (
-        <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-            <h3 className="text-sm font-extrabold mb-4">Ajouter un cours</h3>
-            <form onSubmit={(e) => { e.preventDefault(); setData(prev => ({ ...prev, schedule: [...prev.schedule, { id: 'sch-' + Date.now(), ...form }] })); showToast('Cours ajouté'); }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <select value={form.day} onChange={e => setForm({ ...form, day: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
-                {days.map(d => <option key={d} value={d}>{d}</option>)}
+          <form onSubmit={handleAddSim} className="p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
+              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold focus:outline-none">
+                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name} (Coef. {s.coef})</option>)}
               </select>
-              <input type="text" placeholder="Ex: 08:00 - 10:00" required value={form.time} onChange={e => setForm({ ...form, time: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
-              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
-                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-              <input type="text" placeholder="Salle" required value={form.room} onChange={e => setForm({ ...form, room: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
-              <button type="submit" className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Ajouter</button>
-            </form>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {days.map(day => (
-              <div key={day} className="p-5 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-                <h4 className="text-xs font-extrabold uppercase text-blue-500 mb-3">{day}</h4>
-                <div className="space-y-2.5">
-                  {data.schedule.filter(c => c.day === day).length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">Aucun cours</p>
-                  ) : (
-                    data.schedule.filter(c => c.day === day).map(c => {
-                      const sub = data.subjects.find(s => s.id === c.subjectId);
-                      return (
-                        <div key={c.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-                          <div>
-                            <h5 className="text-xs font-bold">{sub?.name || 'Matière'}</h5>
-                            <p className="text-[10px] text-slate-400">{c.time} • {c.room}</p>
-                          </div>
-                          <button onClick={() => setData(prev => ({ ...prev, schedule: prev.schedule.filter(x => x.id !== c.id) }))} className="text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-3.5 h-3.5" /></button>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    function TodosView({ data, setData, showToast }) {
-      const [form, setForm] = useState({ title: '', subjectId: data.subjects[0]?.id || '', dueDate: new Date().toISOString().split('T')[0] });
-
-      return (
-        <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-            <h3 className="text-sm font-extrabold mb-4">Ajouter un devoir</h3>
-            <form onSubmit={(e) => { e.preventDefault(); if (!form.title.trim()) return; setData(prev => ({ ...prev, todos: [{ id: 'td-' + Date.now(), ...form, done: false }, ...prev.todos] })); setForm({ title: '', subjectId: data.subjects[0]?.id || '', dueDate: new Date().toISOString().split('T')[0] }); showToast('Devoir ajouté'); }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <input type="text" placeholder="Intitulé..." required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
-              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
-                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-              <input type="date" required value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none" />
-              <button type="submit" className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Ajouter</button>
-            </form>
-          </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Note simulée (/20)</label>
+              <input
+                type="number"
+                step="0.25"
+                min="0"
+                max="20"
+                value={form.value}
+                onChange={e => setForm({ ...form, value: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold focus:outline-none"
+              />
+            </div>
+            <button type="submit" className="tactile-btn py-2.5 px-4 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md">
+              + Simuler
+            </button>
+          </form>
 
           <div className="space-y-2.5">
-            {data.todos.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-xs font-semibold">Aucun devoir en attente.</div>
+            {simGrades.length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-6">Aucune note simulée pour l’instant.</p>
             ) : (
-              data.todos.map(t => {
-                const sub = data.subjects.find(s => s.id === t.subjectId);
+              simGrades.map(sg => {
+                const sub = data.subjects.find(s => s.id === sg.subjectId);
                 return (
-                  <div key={t.id} className={`flex items-center justify-between p-4 rounded-2xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-sm backdrop-blur-md ${t.done ? 'opacity-60 line-through' : ''}`}>
-                    <div className="flex items-center gap-3">
-                      <input type="checkbox" checked={t.done} onChange={() => setData(prev => ({ ...prev, todos: prev.todos.map(x => x.id === t.id ? { ...x, done: !x.done } : x) }))} className="w-4 h-4 rounded accent-blue-600" />
-                      <div>
-                        <h4 className="text-xs font-extrabold">{t.title}</h4>
-                        <p className="text-[11px] text-slate-400">{sub?.name || 'Matière'} • Pour le {t.dueDate}</p>
-                      </div>
+                  <div key={sg.id} className="tactile-card flex items-center justify-between p-3.5 rounded-2xl glass-surface border border-slate-200/80 dark:border-zinc-800">
+                    <div>
+                      <h4 className="text-xs font-extrabold">{sg.subName}</h4>
+                      <p className="text-[10px] text-slate-400">Simulation • Coef. matière ({sub?.coef || 1})</p>
                     </div>
-                    <button onClick={() => setData(prev => ({ ...prev, todos: prev.todos.filter(x => x.id !== t.id) }))} className="text-slate-400 hover:text-rose-500"><Icon name="trash" className="w-4 h-4" /></button>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-black text-blue-500">{sg.value}/{sg.scale}</span>
+                      <button onClick={() => setSimGrades(prev => prev.filter(x => x.id !== sg.id))} className="tactile-btn text-slate-400 hover:text-rose-500">
+                        <Icon name="close" className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -1035,55 +1563,319 @@
       );
     }
 
-    function CustomizationView({ data, setData, showToast }) {
-      const [imgUrl, setImgUrl] = useState(data.themeSettings?.customBgImage || '');
+    // --- 5. EMPLOI DU TEMPS ---
+    function ScheduleView({ data, setData, showToast }) {
+      const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const [form, setForm] = useState({ day: 'Lundi', time: '08:00 - 10:00', subjectId: data.subjects[0]?.id || '', room: '' });
+
+      const handleAddSlot = (e) => {
+        e.preventDefault();
+        if (!form.time.trim()) return;
+        const newSlot = { id: 'sch-' + Date.now(), ...form };
+        setData(prev => ({ ...prev, schedule: [...prev.schedule, newSlot] }));
+        setForm({ ...form, room: '' });
+        showToast('Créneau ajouté à l’emploi du temps');
+      };
 
       return (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-            <h3 className="text-sm font-extrabold mb-4">Arrière-plan personnalisé (Photo de votre choix)</h3>
-            <p className="text-xs text-slate-400 mb-4">Collez le lien URL d'une image de votre galerie ou du web pour l'appliquer en arrière-plan de l'application en toute sécurité.</p>
-            <div className="flex gap-3">
-              <input
-                type="url"
-                placeholder="https://exemple.com/mon-image.jpg"
-                value={imgUrl}
-                onChange={e => setImgUrl(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none"
-              />
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Emploi du temps</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Organise ta semaine de cours par jour, horaire et salle.</p>
+          </div>
+
+          <form onSubmit={handleAddSlot} className="p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Jour</label>
+              <select value={form.day} onChange={e => setForm({ ...form, day: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold">
+                {days.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Horaire</label>
+              <input type="text" placeholder="08:00 - 10:00" value={form.time} onChange={e => setForm({ ...form, time: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
+              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold">
+                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Salle</label>
+              <input type="text" placeholder="Ex: Salle 204" value={form.room} onChange={e => setForm({ ...form, room: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold" />
+            </div>
+            <button type="submit" className="tactile-btn py-2.5 px-4 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Ajouter</button>
+          </form>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {days.map(day => {
+              const slots = data.schedule.filter(s => s.day === day);
+              return (
+                <div key={day} className="tactile-card p-4 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-md space-y-3">
+                  <h3 className="text-sm font-extrabold text-blue-500 border-b border-slate-200/60 dark:border-zinc-800 pb-2">{day}</h3>
+                  {slots.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-3">Aucun cours prévu</p>
+                  ) : (
+                    slots.map(slot => {
+                      const sub = data.subjects.find(s => s.id === slot.subjectId);
+                      const colorObj = getColorObj(sub?.color);
+                      return (
+                        <div key={slot.id} className="p-3 rounded-2xl bg-slate-100/70 dark:bg-zinc-900/70 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-bold text-slate-400 block">{slot.time}</span>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${colorObj.bg}`}></span>
+                              <span className="text-xs font-extrabold truncate">{sub?.name || 'Cours'}</span>
+                            </div>
+                            {slot.room && <span className="text-[10px] text-slate-400 block mt-0.5">📍 {slot.room}</span>}
+                          </div>
+                          <button
+                            onClick={() => setData(prev => ({ ...prev, schedule: prev.schedule.filter(x => x.id !== slot.id) }))}
+                            className="tactile-btn p-1.5 text-slate-400 hover:text-rose-500"
+                          >
+                            <Icon name="trash" className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // --- 6. DEVOIRS & TÂCHES ---
+    function TodosView({ data, setData, showToast }) {
+      const [form, setForm] = useState({ title: '', subjectId: data.subjects[0]?.id || '', dueDate: new Date().toISOString().split('T')[0] });
+
+      const handleAddTodo = (e) => {
+        e.preventDefault();
+        if (!form.title.trim()) return;
+        const newTodo = { id: 'td-' + Date.now(), ...form, done: false };
+        setData(prev => ({ ...prev, todos: [newTodo, ...prev.todos] }));
+        setForm({ ...form, title: '' });
+        showToast('Devoir ajouté');
+      };
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Devoirs & Tâches</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Gère tes exercices, projets et révisions à venir.</p>
+          </div>
+
+          <form onSubmit={handleAddTodo} className="p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Devoir / Révision</label>
+              <input type="text" required placeholder="Ex: Exercices p.42..." value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Matière</label>
+              <select value={form.subjectId} onChange={e => setForm({ ...form, subjectId: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold">
+                {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <input type="date" value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} className="flex-1 px-2.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 text-xs font-semibold" />
+              <button type="submit" className="tactile-btn px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+</button>
+            </div>
+          </form>
+
+          <div className="space-y-2.5">
+            {data.todos.map(td => {
+              const sub = data.subjects.find(s => s.id === td.subjectId);
+              const colorObj = getColorObj(sub?.color);
+              return (
+                <div key={td.id} className="tactile-card p-4 rounded-2xl glass-surface border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <button
+                      onClick={() => setData(prev => ({
+                        ...prev,
+                        todos: prev.todos.map(x => x.id === td.id ? { ...x, done: !x.done } : x)
+                      }))}
+                      className={`tactile-btn w-6 h-6 rounded-xl flex items-center justify-center border transition ${
+                        td.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-zinc-700'
+                      }`}
+                    >
+                      {td.done && <Icon name="check" className="w-3.5 h-3.5" strokeWidth={3} />}
+                    </button>
+                    <div className="min-w-0">
+                      <h4 className={`text-xs font-extrabold truncate transition-all ${td.done ? 'line-through text-slate-400' : ''}`}>{td.title}</h4>
+                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                        <span className={`w-2 h-2 rounded-full ${colorObj.bg}`}></span>
+                        <span>{sub?.name || 'Général'} • Pour le {td.dueDate}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setData(prev => ({ ...prev, todos: prev.todos.filter(x => x.id !== td.id) }))}
+                    className="tactile-btn p-1.5 text-slate-400 hover:text-rose-500"
+                  >
+                    <Icon name="trash" className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // --- 7. PERSONNALISATION & SAUVEGARDE JSON ---
+    function CustomizationView({ data, setData, handleExport, handleImport, showToast }) {
+      const [isProcessing, setIsProcessing] = useState(false);
+
+      // Sélection d'une photo depuis la galerie/fichiers avec compression intelligente anti-crash
+      const handleImageFileSelect = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+          showToast('Veuillez sélectionner un fichier image valide');
+          return;
+        }
+
+        setIsProcessing(true);
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const MAX_DIM = 1440;
+              let width = img.width;
+              let height = img.height;
+
+              if (width > MAX_DIM || height > MAX_DIM) {
+                if (width > height) {
+                  height = Math.round((height * MAX_DIM) / width);
+                  width = MAX_DIM;
+                } else {
+                  width = Math.round((width * MAX_DIM) / height);
+                  height = MAX_DIM;
+                }
+              }
+
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+              setData(prev => ({
+                ...prev,
+                themeSettings: { ...prev.themeSettings, customBgImage: compressedDataUrl }
+              }));
+              showToast('Photo appliquée en arrière-plan ! 🖼️');
+            } catch (err) {
+              showToast('Impossible de traiter cette image');
+            } finally {
+              setIsProcessing(false);
+            }
+          };
+          img.onerror = () => {
+            setIsProcessing(false);
+            showToast('Erreur lors du chargement de la photo');
+          };
+          img.src = event.target.result;
+        };
+        reader.onerror = () => {
+          setIsProcessing(false);
+          showToast('Erreur de lecture du fichier');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      };
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Personnalisation & Données</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Adapte l’interface à ton style et gère tes sauvegardes JSON.</p>
+          </div>
+
+          {/* Sauvegarde & Restauration */}
+          <div className="p-6 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg space-y-4">
+            <div>
+              <h3 className="text-sm font-extrabold">Sauvegarde & Transfert (JSON)</h3>
+              <p className="text-xs text-slate-400">Exporte toutes tes matières, notes, bulletins et devoirs dans un fichier sécurisé ou importe une sauvegarde existante.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
               <button
-                onClick={() => {
-                  setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, customBgImage: imgUrl } }));
-                  showToast('Arrière-plan mis à jour');
-                }}
-                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"
+                onClick={handleExport}
+                className="tactile-btn px-4 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-md shadow-blue-600/25"
               >
-                Appliquer
+                <Icon name="download" className="w-4 h-4" />
+                <span>Exporter mes données (.json)</span>
               </button>
-              {data.themeSettings?.customBgImage && (
-                <button
-                  onClick={() => {
-                    setImgUrl('');
-                    setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, customBgImage: '' } }));
-                    showToast('Arrière-plan réinitialisé');
-                  }}
-                  className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-zinc-800 text-xs font-bold"
-                >
-                  Retirer
-                </button>
-              )}
+              <label className="tactile-btn px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-md shadow-emerald-600/25 cursor-pointer">
+                <Icon name="upload" className="w-4 h-4" />
+                <span>Importer une sauvegarde (.json)</span>
+                <input type="file" accept=".json" onChange={handleImport} className="hidden" />
+              </label>
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#161619]/90 border border-slate-200 dark:border-zinc-800 shadow-ios backdrop-blur-md">
-            <h3 className="text-sm font-extrabold mb-4">Rôles Animés Discord Nitro ✨</h3>
-            <p className="text-xs text-slate-400 mb-4">Vos matières peuvent utiliser des couleurs irisées et animées façon Discord Nitro pour un style unique.</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {IOS_COLORS.map(c => (
-                <div key={c.id} className={`p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 flex items-center gap-2 ${c.bg}`}>
-                  <span className="text-xs font-extrabold text-white">{c.name}</span>
+          {/* Thème & Arrière-plan depuis la galerie / fichiers */}
+          <div className="p-6 rounded-3xl glass-surface border border-slate-200/80 dark:border-zinc-800 shadow-lg space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold">Thème Sombre / Clair</h3>
+                <p className="text-xs text-slate-400">Bascule entre le mode nuit profond et le mode jour lumineux.</p>
+              </div>
+              <button
+                onClick={() => setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, darkMode: !prev.themeSettings.darkMode } }))}
+                className="tactile-btn px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold"
+              >
+                {data.themeSettings.darkMode ? 'Passer en Mode Clair' : 'Passer en Mode Sombre'}
+              </button>
+            </div>
+
+            <div className="pt-4 border-t border-slate-200/70 dark:border-zinc-800 space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-400 uppercase">Photo d’arrière-plan (Galerie / Fichiers)</label>
+                <p className="text-[11px] text-slate-400 mt-0.5">Choisis directement une photo depuis ton téléphone ou ton ordinateur.</p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="tactile-btn px-4 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-lg shadow-blue-600/25 cursor-pointer">
+                  <Icon name="palette" className="w-4 h-4" />
+                  <span>{isProcessing ? 'Chargement de la photo...' : 'Choisir une photo dans la galerie'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageFileSelect}
+                    disabled={isProcessing}
+                    className="hidden"
+                  />
+                </label>
+
+                {data.themeSettings.customBgImage && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setData(prev => ({ ...prev, themeSettings: { ...prev.themeSettings, customBgImage: '' } }));
+                      showToast('Arrière-plan réinitialisé');
+                    }}
+                    className="tactile-btn px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-extrabold"
+                  >
+                    Retirer la photo
+                  </button>
+                )}
+              </div>
+
+              {data.themeSettings.customBgImage && (
+                <div className="mt-3 relative w-full sm:w-64 h-32 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-700 shadow-md">
+                  <img src={data.themeSettings.customBgImage} alt="Aperçu arrière-plan" className="w-full h-full object-cover" />
+                  <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-white">
+                    Arrière-plan actif
+                  </span>
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </div>
